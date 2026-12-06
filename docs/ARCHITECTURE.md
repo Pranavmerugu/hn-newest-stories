@@ -76,6 +76,18 @@ leaves room for the developer's own rationale.
     request.
   - A *failed* fetch (exception) is **not** cached, because the factory throws and HybridCache
     stores nothing. The next request retries.
+- **Amendment (Phase 2, after a live measurement):**
+  - A cold load of 200 items took **7.8 s**.
+  - Two changes fixed it:
+    1. The default parallelism went from 10 to **25**. That brought a cold load down to 3.7 s.
+    2. `StoriesCacheWarmUpService`, a `BackgroundService`, fills the cache once at startup. It
+       doesn't block startup or crash the host, and it can be turned off with
+       `HackerNews:WarmUpOnStartup`.
+  - The **first user request now takes about 100 ms**.
+  - Requests still drive the cache (no timer-based refresh). A request that arrives during the
+    warm-up joins the fetch already in progress through HybridCache's stampede protection.
+  - Page-aware fetching was considered and rejected. It only helps unfiltered first pages, and
+    it adds a second code path that would need to keep page totals consistent.
 
 ## ADR-004: Fetch details with bounded parallelism and return partial results
 

@@ -21,11 +21,15 @@ public sealed class HackerNewsApiFactory : WebApplicationFactory<Program>
 
     public TimeSpan IdsCacheDuration { get; init; } = TimeSpan.FromMinutes(1);
 
+    /// <summary>Off by default so tests control exactly when HN is called.</summary>
+    public bool WarmUpOnStartup { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Production");
 
         builder.UseSetting("Cors:AllowedOrigins:0", AllowedOrigin);
+        builder.UseSetting("HackerNews:WarmUpOnStartup", WarmUpOnStartup.ToString());
         builder.UseSetting("HackerNews:IdsCacheDuration", IdsCacheDuration.ToString("c", System.Globalization.CultureInfo.InvariantCulture));
         builder.UseSetting("HackerNews:Resilience:RetryBaseDelay", "00:00:00");
         builder.UseSetting("HackerNews:Resilience:MaxRetryAttempts", "1");

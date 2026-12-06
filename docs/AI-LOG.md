@@ -415,3 +415,39 @@ will be published.)
     as a finding instead of quietly changing the design.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 9: Cold-start performance
+
+**Prompts (verbatim):**
+
+> did you implement pagination or not
+
+> for A can the interviewer run in their local easily
+
+**AI suggestion (summary):**
+- **Pagination:**
+  - Confirmed it is implemented server-side, using evidence from the live smoke test
+    (`pageSize=3` returned 3 items, `totalPages: 67`).
+  - Explained that paging limits what is *sent to the browser*, not what is *fetched from HN*.
+    Search, the author filter and correct page totals all need the full snapshot, because HN has
+    no batch or search endpoint.
+- **Measuring before changing:**
+  - Used an environment-variable override to compare parallelism 10 against 25 on a cold load:
+    7.8 s vs 3.7 s.
+  - Offered four options: A (25 + startup warm-up), B (25 only), C (page-aware fetching),
+    D (keep as is).
+  - Recommended A and argued against C.
+- **Running locally:**
+  - Confirmed that A needs nothing extra to run locally.
+  - It runs in-process and in the background, and it is safe offline (logs a warning instead of
+    crashing).
+  - It can be turned off with `HackerNews:WarmUpOnStartup`.
+- **Implemented A:**
+  - `StoriesCacheWarmUpService` plus 3 unit tests and 1 integration test.
+  - Integration tests turn the warm-up off by default so they stay deterministic.
+- **Live result:** the first user request dropped from 7.8 s to **102 ms**, and the warm-up took
+  3.7 s in the background.
+
+**My decision:** Accepted / Modified / Rejected – reason:

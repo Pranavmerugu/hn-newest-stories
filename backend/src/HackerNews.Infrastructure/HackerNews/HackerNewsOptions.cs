@@ -22,6 +22,9 @@ public sealed class HackerNewsOptions
     [Range(Defaults.MaxDegreeOfParallelismMin, Defaults.MaxDegreeOfParallelismMax)]
     public int MaxDegreeOfParallelism { get; set; } = Defaults.MaxDegreeOfParallelism;
 
+    /// <summary>Fill the cache in the background at startup so users don't pay for the cold load.</summary>
+    public bool WarmUpOnStartup { get; set; } = Defaults.WarmUpOnStartup;
+
     /// <summary>Short TTL: new stories arrive constantly (ADR-003).</summary>
     [Range(typeof(TimeSpan), Defaults.IdsCacheDurationMin, Defaults.IdsCacheDurationMax)]
     public TimeSpan IdsCacheDuration { get; set; } = Defaults.IdsCacheDuration;

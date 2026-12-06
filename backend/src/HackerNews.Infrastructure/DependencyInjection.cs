@@ -23,6 +23,7 @@ public static class DependencyInjection
             sp, sp.GetRequiredService<HackerNewsApiClient>()));
 
         services.AddScoped<INewestStoriesSource, NewestStoriesSource>();
+        services.AddHostedService<StoriesCacheWarmUpService>();
 
         return services;
     }
