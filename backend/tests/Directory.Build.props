@@ -6,7 +6,7 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <!-- xUnit v3 test projects are self-hosting executables running on Microsoft.Testing.Platform
-         (opted in via backend/global.json), so no Microsoft.NET.Test.Sdk / VSTest adapter needed. -->
+         (opted in via the repo-root global.json), so no Microsoft.NET.Test.Sdk / VSTest adapter needed. -->
     <OutputType>Exe</OutputType>
   </PropertyGroup>
 
