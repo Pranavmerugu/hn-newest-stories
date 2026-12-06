@@ -574,3 +574,34 @@ Answers to the AI's clarifying questions:
 - **Results:** 137 backend tests and 75 frontend tests pass, and the production build succeeds.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 13: Search scope and how stories are linked
+
+**Prompts (verbatim):**
+
+> is the search happening from front-end or is it happening from all 500 stories
+> also should we add button for the link or is it okay as the title as hyperlink what do usually businesses do on that
+
+> but ideally I think search should search for all news stories available instead of newest
+
+Answer to the AI's clarifying question (search scope):
+
+> Keep 200
+
+**AI suggestion (summary):**
+- **Where search runs:** on the server, over the cached snapshot of the newest 200 stories
+  (`HackerNews:MaxStories`). The browser only debounces and sends the words. 200 was chosen
+  because a cold load fetches every item one by one (about 3.7 s for 200, roughly 2.5 times that
+  for 500).
+- **Link button:** recommended keeping the title as the link. This is standard on news and link
+  lists (Hacker News, Reddit, Google News). A separate button adds clutter and a duplicate stop for
+  screen readers. The domain and the "Discussion" badge already show where a link goes.
+- **Searching all stories:** explained that the official HN API has no search, so searching all
+  stories would need Algolia's HN Search API, a third-party service outside the brief's
+  newest-stories scope. Recommended raising the limit to all 500 newest stories instead, and
+  offered "keep 200" and an Algolia hybrid as options.
+- The developer chose to keep 200. No code changed.
+
+**My decision:** Accepted / Modified / Rejected – reason:
