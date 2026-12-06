@@ -24,6 +24,10 @@ jobs:
   backend:
     name: API – build & test
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        # backend/global.json (which opts into Microsoft.Testing.Platform) only applies from this folder down.
+        working-directory: backend
     steps:
       - uses: actions/checkout@v5
 
@@ -32,10 +36,10 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Test (unit + integration)
-        run: dotnet test --solution backend/HackerNews.slnx --configuration Release
+        run: dotnet test --solution HackerNews.slnx --configuration Release
 
       - name: Publish
-        run: dotnet publish backend/src/HackerNews.Api --configuration Release --output api-publish
+        run: dotnet publish src/HackerNews.Api --configuration Release --output ../api-publish
 
       - uses: actions/upload-artifact@v5
         with:
