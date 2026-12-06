@@ -395,10 +395,11 @@ doesn't ask for one. Details are in [ADR-013](docs/ARCHITECTURE.md).
 ## Working with AI
 
 This project was built with an AI coding assistant (Claude Code) acting as a pair programmer. I set
-the direction, made the decisions and reviewed the work. Every prompt I gave is recorded **word
-for word** in [docs/AI-LOG.md](docs/AI-LOG.md) (23 entries). Each entry has a summary of what the
-AI suggested and a **"My decision: Accepted / Modified / Rejected"** verdict, which the AI drafted
-at my request from the choices recorded in that entry.
+the direction, made the decisions and reviewed the work. My prompts are recorded **word for word**
+in [docs/AI-LOG.md](docs/AI-LOG.md) (27 entries); personal details and omitted text are marked.
+Each entry has a summary of what the AI suggested and a **"My decision: Accepted / Modified /
+Rejected"** verdict. The AI drafted the verdicts for Entries 1–23 at my request, from the choices
+recorded in each entry; I fill in the later ones.
 
 ### How the work was structured
 

@@ -5,7 +5,8 @@ AI assistant: Claude Code (Claude Opus 5.5, model id `claude-opus-5-5`) in VS Co
 How this log works:
 - Each entry records the prompt **verbatim**, followed by a summary of what the AI suggested.
 - The **"My decision"** line records the developer's verdict. At the developer's request, the AI
-  drafted these from the choices recorded in each entry.
+  drafted the verdicts for Entries 1–23 from the choices recorded in each entry (see Entry 26).
+  Later entries are left for the developer.
 - For multiple-choice interview answers, the selected option labels are recorded exactly as chosen.
 - `[…]` marks text left out of a quoted prompt; `[redacted from log]` marks personal details.
 
@@ -882,3 +883,131 @@ Answers to the AI's clarifying questions:
   - Both apps start, and a browser rendered search results through the dev proxy.
 
 **My decision:** Accepted – reason: unused template files were removed, and a fresh clone still builds, tests and runs.
+
+---
+
+## Entry 24: Checking against the brief, and README additions
+
+**Prompts (verbatim):**
+
+> rechecking the assessment are we missing anything
+>
+> [pasted: the challenge brief]
+
+> […]
+> don't include local paths or directories anywhere
+> yes include 1 and 2 add 5 th
+
+**AI suggestion (summary):**
+- Compared the repo with the brief and listed what could be added. The developer chose three:
+  - **1:** a "Key prompts" section in the README, quoting prompts from this log, grouped as
+    Planning, Coding, Debugging and performance, and Testing and quality.
+  - **2:** Accepted / Modified / Rejected lists in the README, built only from what this log and
+    the ADRs record. They include two of the AI's own suggestions that were dropped because the
+    evidence showed they were wrong (Entries 6 and 10).
+  - **5:** ADR-018, explaining minimal APIs instead of MVC controllers. No code changed.
+- Checked ADR-018's claims against the code before committing. One claim was wrong: no unit test
+  calls the endpoint method directly, so the ADR now says the endpoint is covered by the
+  integration tests.
+- Removed install-folder paths from the README and a folder reference from Entry 14.
+- Fixed stale text: the ADR-013 index row and one line inside it still described GitHub Actions
+  and README deploy commands, and the README gave the wrong number of log entries.
+
+**My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 25: Submission check, and what "integration test" means
+
+**Prompts (verbatim):**
+
+> okay now If I give this repository for AI review and ask to check against submission rules will it satisfy or is it still missing something
+
+> okay did we add integration test?
+
+> like integration in the sense front-end and backend combination
+
+> is playwright integration test
+
+**AI suggestion (summary):**
+- Mapped each requirement in the brief to where it is met, and checked that the live site and API
+  return 200.
+- Named the main gap: every "My decision" field in this log, and four "Developer's rationale"
+  lines in the ADRs, were still blank. Also mentioned an old commit, and the slow first visit on
+  the free API plan.
+- **Integration tests:** confirmed that `HackerNews.Api.IntegrationTests` runs the real API
+  pipeline through `WebApplicationFactory` with only Hacker News faked. Found that ADR-012
+  describes this slightly wrongly ("the HN source replaced by a stub").
+- **Front end with back end:** confirmed that no automated test runs the Angular app against the
+  real API. They were only checked together by hand. Offered three options: a contract test,
+  a few Playwright smoke tests (recommended), or no change.
+- **Playwright:** explained that it is normally called end-to-end testing, not integration
+  testing, and that the `WebApplicationFactory` tests already meet the brief's "integration"
+  requirement.
+- The developer chose to leave it. No code changed.
+
+**My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 26: Filling in the decisions and rationales
+
+**Prompts (verbatim):**
+
+> Can you fill AI-LOG decisions and also 4 decisions you can ask questions if needed
+
+> okay leave it ask those gaps which needs to be filled i
+
+Answers to the AI's questions (verbatim option labels selected):
+
+> ADR-005 (custom Polly pipeline): Understand + control
+>
+> ADR-007 (four layers): Production-style structure
+>
+> ADR-012 (no E2E): Both of the above
+>
+> ADR-013 (Static Web Apps + App Service): Independent deploys
+
+**AI suggestion (summary):**
+- Asked one question for each of the four ADRs, with options. The first time it asked, the
+  developer interrupted to ask about integration tests (Entry 25).
+- Wrote the four "Developer's rationale" lines from the answers.
+- Drafted the 23 "My decision" verdicts from the choices recorded in each entry: 15 Accepted,
+  7 Modified and 1 Rejected. This overrode the rule in Entry 2 that the AI never fills in
+  decisions; the developer asked for it here.
+- Changed this log's header and the README to say that the AI drafted the verdicts, instead of
+  leaving the old wording that said the AI never fills them in.
+- Asked the developer to read the verdicts, because they are written as the developer's own words.
+
+**My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 27: Rewriting git history
+
+**Prompts (verbatim):**
+
+> delete that old entry 24 in commit history
+
+> okay then is it done everything from our end
+
+> yes you can
+
+("Entry 24" in the first prompt means an entry deleted from this log earlier, not the current
+Entry 24.)
+
+**AI suggestion (summary):**
+- Found that the deleted entry existed in only one commit, and that the next commit's message
+  mentioned it.
+- Rewrote the three newest commits, keeping the same authors, dates and changes. The rewritten
+  commit takes this log from the commit before it, and the next commit's message was reworded.
+- Checked that the final files were identical to before, and searched every file in every commit
+  to confirm the entry was gone.
+- Force-pushed with `--force-with-lease`, so the push would fail if GitHub had anything
+  unexpected, and then removed the old commits from the local repository.
+- Explained that GitHub may still show the old commit to anyone with its direct link until
+  GitHub cleans it up, and that GitHub Support can remove it sooner.
+- Listed what is left for the developer: read the drafted verdicts, and prepare to explain the main
+  decisions. Offered to log the exchanges after Entry 23, which became Entries 24 to 27.
+
+**My decision:** Accepted / Modified / Rejected – reason:
