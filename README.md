@@ -18,18 +18,9 @@ for example) open their Hacker News discussion instead.
 
 These were captured from the live site.
 
-| Light theme | Dark theme |
+| Newest stories | Search, and stories without a link (**Discussion** badge) |
 |---|---|
-| ![Newest stories, light theme](docs/screenshots/desktop-light.png) | ![Newest stories, dark theme](docs/screenshots/desktop-dark.png) |
-
-| Search ("show hn") | Stories without a link → **Discussion** badge |
-|---|---|
-| ![Search results for "show hn"](docs/screenshots/search.png) | ![Ask HN posts link to their discussion and show a Discussion badge](docs/screenshots/discussion-badge.png) |
-
-<p align="center">
-  <img src="docs/screenshots/mobile.png" alt="Narrow-screen layout" width="320" /><br />
-  <em>Narrow screen: the summary and "Per page" wrap under the heading.</em>
-</p>
+| ![Newest stories page](docs/screenshots/desktop-light.png) | ![Searching "ask hn": Ask HN posts link to their discussion and show a Discussion badge](docs/screenshots/discussion-badge.png) |
 
 ---
 

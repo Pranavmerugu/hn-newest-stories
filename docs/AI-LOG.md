@@ -855,5 +855,7 @@ Answers to the AI's clarifying questions:
   was not verified with this tool.
 - Added a Screenshots section under the live-demo links in the README. The images are in
   `docs/screenshots/`.
+- **Follow-up prompt (verbatim):** "don't put too many 1 or 2 are enough". Cut it to two: the main
+  page, and the "ask hn" search showing the Discussion badge. The other three images were deleted.
 
 **My decision:** Accepted / Modified / Rejected – reason:
