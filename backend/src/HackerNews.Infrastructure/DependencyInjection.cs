@@ -1,3 +1,4 @@
+using HackerNews.Application.Abstractions;
 using HackerNews.Infrastructure.HackerNews;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,6 +14,15 @@ public static class DependencyInjection
 
         services.AddHackerNewsOptions(configuration);
         services.AddHackerNewsHttpClient();
+        services.AddHybridCache();
+
+        // Decorator wiring: callers get the caching client, which wraps the typed HTTP client.
+        // Transient, not singleton: a singleton would capture one typed HttpClient forever and
+        // defeat IHttpClientFactory's handler rotation (stale DNS).
+        services.AddTransient<IHackerNewsApiClient>(sp => ActivatorUtilities.CreateInstance<CachingHackerNewsApiClient>(
+            sp, sp.GetRequiredService<HackerNewsApiClient>()));
+
+        services.AddScoped<INewestStoriesSource, NewestStoriesSource>();
 
         return services;
     }
