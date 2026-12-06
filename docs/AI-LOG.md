@@ -734,3 +734,38 @@ Answers to the AI's clarifying questions:
   done manually with the Azure CLI. ADR-013 was amended.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 18: Azure deployment
+
+**Prompt (verbatim):**
+
+> okay signed in azure do the deployment
+
+**AI suggestion (summary):**
+- Registered the resource providers a new subscription needs and confirmed that App Service
+  supports .NET 10 on Linux.
+- Created the resource group, Log Analytics, Application Insights and a Free Static Web App.
+- **The F1 plan failed in East US:** the subscription had zero F1 quota there. The AI tried other
+  regions and found quota in **West US 3**, where it created the plan and the API. The Static Web
+  App went to East US 2, because the Free plan isn't offered in East US.
+- Configured the API:
+  - HTTPS Only, TLS 1.2 minimum, FTP off, and an explicit startup command;
+  - CORS set to the website's origin;
+  - Application Insights connected through an app setting (no secrets in the repo).
+- Pointed the Angular production build at the API URL. Added `staticwebapp.config.json` with SPA
+  routing and security headers, including a strict CSP:
+  - Turned off critical-CSS inlining, so the page has no inline styles or event handlers.
+  - Allowed the theme script by its SHA-256 hash.
+- Ran all tests before deploying (146 backend, 83 frontend, plus lint and the format check).
+- Deployed the API with a zip deploy, and the website with the SWA CLI. The deployment key went
+  from Azure to the upload tool without being printed.
+- **Verified the live site:**
+  - Health is 200, stories load in about 0.4 s, and search works.
+  - HSTS and the security headers are present; CORS allows only the site, and HTTP redirects to
+    HTTPS.
+  - A headless Edge browser rendered 20 stories under the CSP, the theme script ran, and a shared
+    search link worked.
+
+**My decision:** Accepted / Modified / Rejected – reason:

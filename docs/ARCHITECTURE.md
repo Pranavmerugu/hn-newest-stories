@@ -301,8 +301,20 @@ leaves room for the developer's own rationale.
   - Both apps are deployed **manually from the Azure CLI**: a zip deploy for the API, and an
     upload of the built Angular files to Static Web Apps. The README lists the commands.
   - Tests are run locally before each deploy.
-  - Hosting choices: East US, an App Service **F1 (Free)** plan on Linux, Static Web Apps Free, and
-    Application Insights on.
+  - Hosting choices: an App Service **F1 (Free)** plan on Linux, Static Web Apps Free, and
+    Application Insights on. The developer chose East US, but the deployed regions differ:
+    - The subscription had **zero F1 quota** in East US, East US 2, Central US and West US 2, so
+      the plan and API are in **West US 3**.
+    - The Free Static Web Apps plan isn't offered in East US, so the website is in **East US 2**.
+      Its content is served worldwide from a CDN either way.
+  - The API has HTTPS Only (the platform redirects HTTP at the edge before it reaches the app),
+    TLS 1.2 minimum, and FTP disabled. CORS allows only the Static Web App's origin.
+  - The website's security headers, including a strict CSP, are set in
+    `frontend/public/staticwebapp.config.json`.
+    - Angular's critical-CSS inlining is turned off, so the page has no inline styles or event
+      handlers.
+    - The one inline script (the theme no-flash script in `index.html`) is allowed by its SHA-256
+      hash. **If that script changes, the hash in the config must be updated.**
   - **Trade-off we accept:** F1 sleeps when idle, so the first visit after a quiet spell waits
     for startup and the cache warm-up.
 - **Developer's rationale:** _(fill in)_
@@ -422,7 +434,8 @@ leaves room for the developer's own rationale.
   - **HTTPS:** HSTS for one year outside Development. There's deliberately **no HTTPS redirect**:
     Microsoft advises APIs not to redirect, because a redirect means the request was already sent
     in clear text and API clients may not follow it. HTTPS is enforced by App Service's
-    "HTTPS Only" setting instead.
+    "HTTPS Only" setting instead. That redirects at the platform edge, so the app itself stays
+    HTTPS-only.
   - **Angular HTTP error interceptor:** every failed call is logged once through a `Logger`
     service, with method, URL, status and the server `traceId`, and becomes an `ApiError` with a
     friendly message. Components never handle raw `HttpErrorResponse`s. Retrying stays a UI choice.
