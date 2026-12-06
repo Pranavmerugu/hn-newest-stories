@@ -693,3 +693,44 @@ Answer to the AI's clarifying question (search scope):
 - **Results:** 83 frontend tests pass. Lint, the Prettier check and the build are clean.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 17: Source control, and dropping CI/CD
+
+**Prompts (verbatim):**
+
+> okay let's do the source control and deployment
+
+> give me the window to enter creds
+
+> first let's finish github one is it done
+
+> I don't think we need ci/cd pipeline as it's not asked anywhere incase we are taking lot of time there
+
+Answers to the AI's clarifying questions:
+
+> Repo access: Public (Rec.)
+>
+> API plan: F1 Free
+>
+> Region: East US
+>
+> Monitoring: Yes (Rec.)
+>
+> CI workflow: Remove it entirely
+
+**AI suggestion (summary):**
+- Installed the GitHub CLI and Azure CLI with winget. Opened a separate PowerShell window so the
+  developer could sign in to both; the AI never saw the credentials.
+- Before publishing, scanned the repo for secrets and personal data. Nothing was found apart from
+  a local folder path in this log, which was removed.
+- Created the public repo `hn-newest-stories` and pushed. The push used only the developer's `gh`
+  sign-in, not any other Git credentials stored on the machine.
+- Wrote a CI/CD workflow. The first run failed because `dotnet test` ran outside `backend/`,
+  where `global.json` doesn't apply. That was fixed and the run passed.
+- The developer then decided CI/CD isn't needed. The AI recommended keeping the build/test check,
+  since it was already passing. The developer chose to remove it entirely, so deployment will be
+  done manually with the Azure CLI. ADR-013 was amended.
+
+**My decision:** Accepted / Modified / Rejected – reason:

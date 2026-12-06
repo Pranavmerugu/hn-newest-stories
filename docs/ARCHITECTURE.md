@@ -295,6 +295,16 @@ leaves room for the developer's own rationale.
   configuration and two pipelines.
 - **Scope:** This is a **full deployment**. The developer will provide the Azure details.
   Azure resources and GitHub workflows are both set up as part of Phase 2.
+- **Amendment (deployment step):**
+  - The developer dropped CI/CD because the brief doesn't ask for it.
+  - A working build/lint/test workflow was removed, and automated deployment was never built.
+  - Both apps are deployed **manually from the Azure CLI**: a zip deploy for the API, and an
+    upload of the built Angular files to Static Web Apps. The README lists the commands.
+  - Tests are run locally before each deploy.
+  - Hosting choices: East US, an App Service **F1 (Free)** plan on Linux, Static Web Apps Free, and
+    Application Insights on.
+  - **Trade-off we accept:** F1 sleeps when idle, so the first visit after a quiet spell waits
+    for startup and the cache warm-up.
 - **Developer's rationale:** _(fill in)_
 
 ## ADR-014: Plain-word title search (revised; author filter removed)
