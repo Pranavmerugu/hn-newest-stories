@@ -1,0 +1,113 @@
+/*
+ * Design tokens. Editorial look (ADR-011): serif headlines, quiet sans metadata, one HN-orange accent.
+ * Both themes are tuned for WCAG 2.1 AA contrast (≥ 4.5:1 for body and muted text).
+ */
+:root {
+  --font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.1875rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --content-width: 54rem;
+  --focus-ring: 0 0 0 3px var(--color-focus);
+
+  color-scheme: light;
+  --color-bg: #fbf8f3;
+  --color-surface: #ffffff;
+  --color-text: #1c1a17;
+  --color-muted: #5f5a52;
+  --color-border: #e4ddd2;
+  --color-rule: #1c1a17;
+  --color-accent: #b8460b;
+  --color-accent-hover: #943708;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #fbe9dc;
+  --color-focus: #2563eb;
+  --color-skeleton: #ece6dc;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #141311;
+  --color-surface: #1d1b18;
+  --color-text: #ede8e0;
+  --color-muted: #aaa298;
+  --color-border: #34302a;
+  --color-rule: #ede8e0;
+  --color-accent: #ff8a3d;
+  --color-accent-hover: #ffa366;
+  --color-on-accent: #1c1a17;
+  --color-accent-soft: #3a2616;
+  --color-focus: #7aa7ff;
+  --color-skeleton: #2a2723;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
