@@ -11,8 +11,6 @@ namespace HackerNews.Infrastructure.HackerNews;
 /// </summary>
 public sealed class CachingHackerNewsApiClient : IHackerNewsApiClient
 {
-    internal const string NewStoryIdsKey = "hn:newstories";
-
     private readonly IHackerNewsApiClient _inner;
     private readonly HybridCache _cache;
     private readonly HybridCacheEntryOptions _idsEntryOptions;
@@ -30,7 +28,7 @@ public sealed class CachingHackerNewsApiClient : IHackerNewsApiClient
 
     public async Task<IReadOnlyList<long>> GetNewStoryIdsAsync(CancellationToken cancellationToken) =>
         await _cache.GetOrCreateAsync(
-            NewStoryIdsKey,
+            HackerNewsConstants.CacheKeys.NewStoryIds,
             _inner,
             static async (inner, ct) => (await inner.GetNewStoryIdsAsync(ct)).ToArray(),
             _idsEntryOptions,
@@ -44,7 +42,8 @@ public sealed class CachingHackerNewsApiClient : IHackerNewsApiClient
             _itemEntryOptions,
             cancellationToken: cancellationToken);
 
-    internal static string ItemKey(long id) => string.Create(CultureInfo.InvariantCulture, $"hn:item:{id}");
+    internal static string ItemKey(long id) =>
+        string.Create(CultureInfo.InvariantCulture, $"{HackerNewsConstants.CacheKeys.ItemPrefix}{id}");
 
     private static HybridCacheEntryOptions CreateEntryOptions(TimeSpan ttl) =>
         new() { Expiration = ttl, LocalCacheExpiration = ttl };

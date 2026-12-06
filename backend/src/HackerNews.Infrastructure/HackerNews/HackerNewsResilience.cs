@@ -19,8 +19,6 @@ namespace HackerNews.Infrastructure.HackerNews;
 /// </summary>
 public static class HackerNewsResilience
 {
-    public const string PipelineName = "hacker-news";
-
     public static void Configure(ResiliencePipelineBuilder<HttpResponseMessage> builder, HackerNewsResilienceOptions options)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -29,14 +27,14 @@ public static class HackerNewsResilience
         builder
             .AddTimeout(new HttpTimeoutStrategyOptions
             {
-                Name = "total-timeout",
+                Name = HackerNewsConstants.Resilience.TotalTimeoutStrategy,
                 Timeout = options.TotalRequestTimeout,
             })
             // HttpRetryStrategyOptions' default ShouldHandle treats as transient: HttpRequestException,
             // TimeoutRejectedException, 5xx, 408 and 429 (honouring Retry-After). 4xx like 404 aren't retried.
             .AddRetry(new HttpRetryStrategyOptions
             {
-                Name = "retry",
+                Name = HackerNewsConstants.Resilience.RetryStrategy,
                 MaxRetryAttempts = options.MaxRetryAttempts,
                 BackoffType = DelayBackoffType.Exponential,
                 UseJitter = true, // spreads retries out so concurrent callers don't retry in lockstep
@@ -44,7 +42,7 @@ public static class HackerNewsResilience
             })
             .AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions
             {
-                Name = "circuit-breaker",
+                Name = HackerNewsConstants.Resilience.CircuitBreakerStrategy,
                 FailureRatio = options.CircuitBreakerFailureRatio,
                 MinimumThroughput = options.CircuitBreakerMinimumThroughput,
                 SamplingDuration = options.CircuitBreakerSamplingDuration,
@@ -52,7 +50,7 @@ public static class HackerNewsResilience
             })
             .AddTimeout(new HttpTimeoutStrategyOptions
             {
-                Name = "attempt-timeout",
+                Name = HackerNewsConstants.Resilience.AttemptTimeoutStrategy,
                 Timeout = options.AttemptTimeout,
             });
     }

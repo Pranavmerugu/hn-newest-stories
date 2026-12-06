@@ -7,8 +7,6 @@ namespace HackerNews.Domain;
 /// </summary>
 public sealed record Story
 {
-    private const string DiscussionUrlPrefix = "https://news.ycombinator.com/item?id=";
-
     private Story(long id, string title, Uri? url, string author, int score, int commentCount, DateTimeOffset publishedAt)
     {
         Id = id;
@@ -40,10 +38,12 @@ public sealed record Story
     /// <summary>The link's host without a leading "www.", e.g. "github.com"; <c>null</c> when there is no link.</summary>
     public string? Domain => Url is null
         ? null
-        : Url.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? Url.Host[4..] : Url.Host;
+        : Url.Host.StartsWith(DomainConstants.WwwPrefix, StringComparison.OrdinalIgnoreCase)
+            ? Url.Host[DomainConstants.WwwPrefix.Length..]
+            : Url.Host;
 
     /// <summary>The story's comments page on Hacker News; always available, used as the fallback link.</summary>
-    public Uri DiscussionUrl => new($"{DiscussionUrlPrefix}{Id}");
+    public Uri DiscussionUrl => new($"{DomainConstants.DiscussionUrlPrefix}{Id}");
 
     /// <summary>
     /// Creates a story from raw values, or returns <c>null</c> if they can't form a displayable story

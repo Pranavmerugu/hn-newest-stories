@@ -56,7 +56,7 @@ public static class DependencyInjection
 
         // The pipeline is built once per name and shared, which is what makes the circuit breaker's
         // state meaningful across requests.
-        builder.AddResilienceHandler(HackerNewsResilience.PipelineName, (pipeline, context) =>
+        builder.AddResilienceHandler(HackerNewsConstants.Resilience.PipelineName, (pipeline, context) =>
             HackerNewsResilience.Configure(
                 pipeline,
                 context.ServiceProvider.GetRequiredService<IOptions<HackerNewsOptions>>().Value.Resilience));

@@ -331,3 +331,87 @@ How this log works:
   to the GitHub CLI and Azure CLI themselves.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 7: Git identity and sequencing
+
+**Prompts (verbatim):**
+
+> No don't use tjem
+
+> don't use those git creds
+
+> what should i name my repo in github
+
+> or else complete development and testing once done we will talk about github and azure
+
+> Name:[redacted from log]
+> Email:[redacted from log]
+
+(The name and email were set only as repo-local git config. They're left out of this log because it
+will be published.)
+
+**AI suggestion (summary):**
+- Before these prompts, the AI was about to commit with the machine's existing global git identity.
+  It stopped, asked which identity to use, and committed nothing until it got an answer.
+- Applied the supplied identity with `git config --local`, so the global config stayed unchanged.
+- Suggested `hn-newest-stories` as the repository name.
+- Postponed GitHub and Azure until development and testing are done.
+- Committed only increments that had passed their tests.
+
+**My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 8: Engineering standards (documentation, SOLID, logging, configuration, constants)
+
+**Prompts (verbatim):**
+
+> add proper documentation but overdo it
+> use proper naming standards conventions and solid principles and design patterns where needed
+
+> but don't overdo documentation
+
+> use proper logging and exception handling and configuration mechanism to industry standards
+
+> don't hardcode the values use constants file or struct file and refer it
+
+**AI suggestion (summary):**
+- **Documentation:**
+  - XML doc comments only where they explain *why*. The comment that pointed at a class that
+    didn't exist yet was trimmed.
+  - Recorded the final shape in ADR-016.
+- **Design patterns, each used for a stated reason:**
+  - Decorator: `CachingHackerNewsApiClient`.
+  - Adapter for the Application port: `NewestStoriesSource`.
+  - Mapper: `HnItemMapper`.
+  - Options pattern.
+  - Chain of responsibility: the `IExceptionHandler` chain.
+- **Logging:**
+  - `[LoggerMessage]` source generation.
+  - JSON console output in production, chosen by configuration.
+  - A combined per-request `HttpLogging` line.
+  - Azure Monitor OpenTelemetry, switched on only when a connection string is set.
+- **Exception handling:**
+  - 503 with `Retry-After` for upstream outages.
+  - 499 for requests the client aborted.
+  - A generic 500 for anything else.
+  - Every response includes a `traceId` and never exception details.
+- **Configuration:**
+  - The CORS policy is built from a validated options class, configured lazily so overrides always
+    apply.
+  - Startup fails if any options are invalid.
+- **Constants:**
+  - Introduced `DomainConstants`, `StoryQueryLimits`, `HackerNewsConstants`, `HackerNewsDefaults`,
+    `ApiRoutes`, `ApiConstants` and `ErrorMessages`.
+  - Explained that C# uses `static class` with `const` / `static readonly`, not `struct`, for
+    constants.
+- **Integration tests:** 21 tests with `WebApplicationFactory`, where only the network is replaced
+  by an in-memory fake HN server.
+- **Results:**
+  - 125/125 backend tests pass.
+  - A live smoke test against Hacker News found a **7.5 s cold first request**. The AI raised this
+    as a finding instead of quietly changing the design.
+
+**My decision:** Accepted / Modified / Rejected – reason:

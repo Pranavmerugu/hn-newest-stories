@@ -1,0 +1,40 @@
+using HackerNews.Infrastructure.HackerNews;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace HackerNews.Api.IntegrationTests.Infrastructure;
+
+/// <summary>
+/// Boots the real API with only the network replaced by <see cref="FakeHackerNewsServer"/>.
+/// Runs as "Production" so tests see production behaviour (e.g. no exception details).
+/// </summary>
+public sealed class HackerNewsApiFactory : WebApplicationFactory<Program>
+{
+    public const string AllowedOrigin = "https://frontend.test";
+
+    public FakeHackerNewsServer HackerNews { get; } = new();
+
+    /// <summary>Extra service overrides for a specific test.</summary>
+    public Action<IServiceCollection>? ConfigureServices { get; init; }
+
+    public TimeSpan IdsCacheDuration { get; init; } = TimeSpan.FromMinutes(1);
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Production");
+
+        builder.UseSetting("Cors:AllowedOrigins:0", AllowedOrigin);
+        builder.UseSetting("HackerNews:IdsCacheDuration", IdsCacheDuration.ToString("c", System.Globalization.CultureInfo.InvariantCulture));
+        builder.UseSetting("HackerNews:Resilience:RetryBaseDelay", "00:00:00");
+        builder.UseSetting("HackerNews:Resilience:MaxRetryAttempts", "1");
+
+        builder.ConfigureTestServices(services =>
+        {
+            // Same named client as production: the real resilience pipeline stays in place above the fake.
+            services.AddHttpClient<HackerNewsApiClient>().ConfigurePrimaryHttpMessageHandler(() => HackerNews);
+            ConfigureServices?.Invoke(services);
+        });
+    }
+}

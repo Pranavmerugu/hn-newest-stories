@@ -1,74 +1,75 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.Extensions.Options;
+using Defaults = HackerNews.Infrastructure.HackerNews.HackerNewsDefaults;
 
 namespace HackerNews.Infrastructure.HackerNews;
 
-/// <summary>Bound from the "HackerNews" configuration section; validated at startup.</summary>
+/// <summary>Bound from the "HackerNews" configuration section and validated at startup.</summary>
 public sealed class HackerNewsOptions
 {
     public const string SectionName = "HackerNews";
 
     /// <summary>Must end with '/', otherwise relative paths like "item/1.json" replace the last segment.</summary>
     [Required]
-    [RegularExpression("^https?://.+/$", ErrorMessage = "BaseUrl must be an absolute http(s) URL ending with '/'.")]
-    public string BaseUrl { get; set; } = "https://hacker-news.firebaseio.com/v0/";
+    [RegularExpression(Defaults.BaseUrlPattern, ErrorMessage = "BaseUrl must be an absolute http(s) URL ending with '/'.")]
+    public string BaseUrl { get; set; } = Defaults.BaseUrl;
 
-    /// <summary>How many of the newest ids to load (the feed itself returns up to 500).</summary>
-    [Range(1, 500)]
-    public int MaxStories { get; set; } = 200;
+    /// <summary>How many of the newest ids to load (the feed returns up to 500).</summary>
+    [Range(Defaults.MaxStoriesMin, Defaults.MaxStoriesMax)]
+    public int MaxStories { get; set; } = Defaults.MaxStories;
 
-    /// <summary>Upper bound on concurrent item requests to the HN API (ADR-004).</summary>
-    [Range(1, 50)]
-    public int MaxDegreeOfParallelism { get; set; } = 10;
+    /// <summary>Upper bound on concurrent item requests (ADR-004).</summary>
+    [Range(Defaults.MaxDegreeOfParallelismMin, Defaults.MaxDegreeOfParallelismMax)]
+    public int MaxDegreeOfParallelism { get; set; } = Defaults.MaxDegreeOfParallelism;
 
-    /// <summary>TTL of the newest-ids list: short, because new stories arrive constantly (ADR-003).</summary>
-    [Range(typeof(TimeSpan), "00:00:01", "01:00:00")]
-    public TimeSpan IdsCacheDuration { get; set; } = TimeSpan.FromSeconds(60);
+    /// <summary>Short TTL: new stories arrive constantly (ADR-003).</summary>
+    [Range(typeof(TimeSpan), Defaults.IdsCacheDurationMin, Defaults.IdsCacheDurationMax)]
+    public TimeSpan IdsCacheDuration { get; set; } = Defaults.IdsCacheDuration;
 
-    /// <summary>TTL of each item: longer, because a story's details change slowly (ADR-003).</summary>
-    [Range(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
-    public TimeSpan ItemCacheDuration { get; set; } = TimeSpan.FromMinutes(10);
+    /// <summary>Longer TTL: a story's details change slowly (ADR-003).</summary>
+    [Range(typeof(TimeSpan), Defaults.ItemCacheDurationMin, Defaults.ItemCacheDurationMax)]
+    public TimeSpan ItemCacheDuration { get; set; } = Defaults.ItemCacheDuration;
 
     [ValidateObjectMembers]
     public HackerNewsResilienceOptions Resilience { get; set; } = new();
 }
 
-/// <summary>Knobs for the custom Polly pipeline (ADR-005).</summary>
+/// <summary>Settings for the custom Polly pipeline (ADR-005).</summary>
 public sealed class HackerNewsResilienceOptions
 {
-    /// <summary>Caps the whole call including all retries.</summary>
-    [Range(typeof(TimeSpan), "00:00:00.100", "00:05:00")]
-    public TimeSpan TotalRequestTimeout { get; set; } = TimeSpan.FromSeconds(10);
+    /// <summary>Caps the whole call, including retries and backoff.</summary>
+    [Range(typeof(TimeSpan), Defaults.Resilience.TotalRequestTimeoutMin, Defaults.Resilience.TotalRequestTimeoutMax)]
+    public TimeSpan TotalRequestTimeout { get; set; } = Defaults.Resilience.TotalRequestTimeout;
 
-    /// <summary>Caps a single attempt so one slow call can't eat the whole budget.</summary>
-    [Range(typeof(TimeSpan), "00:00:00.010", "00:01:00")]
-    public TimeSpan AttemptTimeout { get; set; } = TimeSpan.FromSeconds(3);
+    /// <summary>Caps a single attempt so one slow call can't consume the whole budget.</summary>
+    [Range(typeof(TimeSpan), Defaults.Resilience.AttemptTimeoutMin, Defaults.Resilience.AttemptTimeoutMax)]
+    public TimeSpan AttemptTimeout { get; set; } = Defaults.Resilience.AttemptTimeout;
 
-    [Range(1, 10)]
-    public int MaxRetryAttempts { get; set; } = 3;
+    [Range(Defaults.Resilience.MaxRetryAttemptsMin, Defaults.Resilience.MaxRetryAttemptsMax)]
+    public int MaxRetryAttempts { get; set; } = Defaults.Resilience.MaxRetryAttempts;
 
-    /// <summary>Base delay for exponential backoff (jitter is added on top).</summary>
-    [Range(typeof(TimeSpan), "00:00:00", "00:00:30")]
-    public TimeSpan RetryBaseDelay { get; set; } = TimeSpan.FromMilliseconds(200);
+    /// <summary>Base delay for exponential backoff; jitter is added on top.</summary>
+    [Range(typeof(TimeSpan), Defaults.Resilience.RetryBaseDelayMin, Defaults.Resilience.RetryBaseDelayMax)]
+    public TimeSpan RetryBaseDelay { get; set; } = Defaults.Resilience.RetryBaseDelay;
 
-    /// <summary>Open the circuit when this fraction of calls in the sampling window fail.</summary>
-    [Range(0.01, 1.0)]
-    public double CircuitBreakerFailureRatio { get; set; } = 0.5;
+    /// <summary>Open the circuit when this fraction of sampled calls fail.</summary>
+    [Range(Defaults.Resilience.CircuitBreakerFailureRatioMin, Defaults.Resilience.CircuitBreakerFailureRatioMax)]
+    public double CircuitBreakerFailureRatio { get; set; } = Defaults.Resilience.CircuitBreakerFailureRatio;
 
-    /// <summary>Don't judge the failure ratio until at least this many calls were sampled.</summary>
-    [Range(2, 1000)]
-    public int CircuitBreakerMinimumThroughput { get; set; } = 20;
+    /// <summary>Minimum calls in the sampling window before the failure ratio is evaluated.</summary>
+    [Range(Defaults.Resilience.CircuitBreakerMinimumThroughputMin, Defaults.Resilience.CircuitBreakerMinimumThroughputMax)]
+    public int CircuitBreakerMinimumThroughput { get; set; } = Defaults.Resilience.CircuitBreakerMinimumThroughput;
 
-    [Range(typeof(TimeSpan), "00:00:00.500", "00:10:00")]
-    public TimeSpan CircuitBreakerSamplingDuration { get; set; } = TimeSpan.FromSeconds(30);
+    [Range(typeof(TimeSpan), Defaults.Resilience.CircuitBreakerDurationMin, Defaults.Resilience.CircuitBreakerDurationMax)]
+    public TimeSpan CircuitBreakerSamplingDuration { get; set; } = Defaults.Resilience.CircuitBreakerSamplingDuration;
 
-    [Range(typeof(TimeSpan), "00:00:00.500", "00:10:00")]
-    public TimeSpan CircuitBreakerBreakDuration { get; set; } = TimeSpan.FromSeconds(15);
+    [Range(typeof(TimeSpan), Defaults.Resilience.CircuitBreakerDurationMin, Defaults.Resilience.CircuitBreakerDurationMax)]
+    public TimeSpan CircuitBreakerBreakDuration { get; set; } = Defaults.Resilience.CircuitBreakerBreakDuration;
 }
 
 /// <summary>
-/// Compile-time generated validator (no reflection). Unlike <c>ValidateDataAnnotations()</c>, it also
-/// validates the nested <see cref="HackerNewsOptions.Resilience"/> object via [ValidateObjectMembers].
+/// Compile-time generated validator (no reflection). Unlike <c>ValidateDataAnnotations()</c>, it also validates
+/// the nested <see cref="HackerNewsOptions.Resilience"/> object via [ValidateObjectMembers].
 /// </summary>
 [OptionsValidator]
 public sealed partial class HackerNewsOptionsValidator : IValidateOptions<HackerNewsOptions>;

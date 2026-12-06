@@ -23,6 +23,7 @@ leaves room for the developer's own rationale.
 | 013 | Deployment & CI | Azure Static Web Apps (Angular) + App Service (API), GitHub Actions, real deployment |
 | 014 | Find vs filter | Find = title text search; filter = author |
 | 015 | Angular version | Angular 21 (LTS) |
+| 016 | Logging, error handling, configuration | Structured logs + OpenTelemetry, chained IExceptionHandlers, validated options, constants classes |
 
 ---
 
@@ -315,6 +316,47 @@ leaves room for the developer's own rationale.
 - **Reason:** The developer requires strict LTS. LTS releases get security and critical fixes,
   which is the safer choice for something meant for production. Angular 21 supports Node ≥ 24,
   so the installed Node 26 works.
+
+## ADR-016: Logging, error handling and configuration
+
+- **Decision:**
+  - **Logging:**
+    - `ILogger` with source-generated `[LoggerMessage]` methods. They're structured, avoid
+      allocations, and give each event an id.
+    - The console formatter comes from configuration: JSON in production, so log platforms
+      can ingest it, and single-line text in Development.
+    - `HttpLogging` writes one combined line per request: method, path, query, status and duration.
+    - OpenTelemetry traces, metrics and logs go to Azure Monitor through
+      `Azure.Monitor.OpenTelemetry.AspNetCore`. This only switches on when
+      `APPLICATIONINSIGHTS_CONNECTION_STRING` is present, so local runs and tests send nothing
+      anywhere.
+    - Each failure is logged once, where it happens. Upper layers log only the outcome.
+  - **Exception handling:** a chain of `IExceptionHandler`s, checked in registration order:
+    1. `StoriesUnavailableException` → 503 ProblemDetails with `Retry-After`.
+    2. A request the client cancelled → 499, logged at Information. It isn't a server error.
+    3. Anything else → the error is logged, and the response is a generic 500 ProblemDetails.
+    Every ProblemDetails response includes a `traceId` for correlation. Exception details never
+    reach clients. Infrastructure turns transport errors into the port's
+    `StoriesUnavailableException`, so the API never inspects HTTP or Polly exceptions.
+  - **Configuration:**
+    - Strongly typed options (`HackerNewsOptions`, `FrontendCorsOptions`) with `ValidateOnStart`.
+      `HackerNewsOptions` uses a source-generated validator that also checks nested objects.
+    - Environment variables override files (`HackerNews__MaxStories`, `Cors__AllowedOrigins__0`).
+      That's how Azure App Service app settings are applied.
+    - No secrets are kept in files.
+  - **Constants:** literals live in one constants class per layer: `DomainConstants`,
+    `StoryQueryLimits`, `HackerNewsConstants`/`HackerNewsDefaults`, `ApiRoutes`/`ApiConstants`/
+    `ErrorMessages`. Code refers to these classes instead of repeating values.
+- **Alternatives considered:**
+  - Serilog.
+  - The default exception handler on its own.
+  - `ValidateDataAnnotations()`.
+  - Literals kept in place in the code.
+- **Reason:** These are built-in, vendor-neutral standards (`ILogger`, OpenTelemetry, RFC 9457
+  ProblemDetails, the Options pattern). Bad configuration fails at deploy time instead of on the
+  first request. Choosing the logging sink is a configuration decision, not a code change.
+- **Developer's direction:** asked for industry-standard logging, exception handling and
+  configuration, and for constants classes instead of hardcoded values.
 
 ---
 
