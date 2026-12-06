@@ -451,3 +451,52 @@ will be published.)
   3.7 s in the background.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 10: Frontend build-out (continuing Entry 7's "complete development and testing")
+
+There was no new prompt. The work continued under the instruction quoted in Entry 7.
+
+**AI suggestion (summary):**
+- **Scaffold:**
+  - Angular 21.2 LTS (pinned with `@angular/cli@21`), standalone, zoneless, Vitest, strict
+    templates.
+  - Follows the Angular 20+ file-naming convention (`story-row.ts`, class `StoryRow`).
+- **Architecture:**
+  - `StoriesPage` is the only component with state, and the URL is the single source of truth
+    (ADR-010). The flow is: URL → `query` signal → `switchMap` request → `state` signal →
+    presentational children.
+  - User actions only navigate.
+  - Constants live in `app.constants.ts` and `messages.constants.ts`, and they mirror the
+    backend's limits.
+- **Problems found and how they were handled:**
+  - **Node 26 `localStorage`:** Node ≥ 25's built-in global `localStorage` is `undefined` without
+    a flag and hides jsdom's. The AI added an in-memory `Storage` for tests and made
+    `ThemeService` cope with storage that throws, as Safari private mode does.
+  - **Test helper in the production build:** the build picked up `src/testing/`. Fixed by
+    excluding it in `tsconfig.app.json`.
+  - **3 failing tests, each checked for root cause:**
+    - 2 were a faulty test helper that matched button text with `startsWith`, while the real text
+      starts with an arrow.
+    - 1 was the debounce test. Two guesses about fake timers didn't fix it. The AI then ran the
+      test with real timers, which **proved the component was correct** and the problem was fake
+      timers interacting with zoneless scheduling. The final test waits briefly with real timers
+      and asserts that nothing fires before the debounce period ends.
+- **Accessibility:**
+  - Computed WCAG contrast for 24 text/background pairs across both themes. All pass AA; the
+    lowest is 5.06:1.
+  - Also included:
+    - a skip link,
+    - a labelled pagination `nav` with `aria-current`,
+    - `role="status"` result summaries and a `role="alert"` error panel,
+    - focus moving to the results heading after paging,
+    - "opens in a new tab" text for screen readers,
+    - a no-flash theme script.
+- **End-to-end check:** ran the API and `ng serve` together; the dev proxy works and live search
+  answers in 84 ms.
+- **Results:**
+  - 91 frontend tests and 129 backend tests pass.
+  - The production bundle is 70 kB gzipped initially, plus a 7.8 kB lazy chunk.
+
+**My decision:** Accepted / Modified / Rejected – reason:

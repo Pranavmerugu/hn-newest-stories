@@ -1,0 +1,54 @@
+<section class="controls" aria-label="Find and filter stories">
+  <app-search-box [value]="searchInput()" (valueChange)="onSearchInput($event)" />
+  <app-author-filter
+    [authors]="authors()"
+    [selected]="query().author"
+    (authorSelected)="onAuthorSelected($event)"
+    (cleared)="onAuthorCleared()"
+  />
+</section>
+
+<div class="results-header">
+  <h1 #resultsHeading class="results-header__title" tabindex="-1">Newest stories</h1>
+  <p class="results-header__summary" role="status" aria-live="polite">{{ summary() }}</p>
+</div>
+
+@let current = state();
+@switch (current.status) {
+  @case ('loading') {
+    <app-story-skeleton [rows]="skeletonRows" />
+  }
+  @case ('error') {
+    <app-error-state [message]="current.message" (retry)="retry()" />
+  }
+  @case ('success') {
+    @let result = current.result;
+    @if (result.totalCount === 0) {
+      <app-empty-state [search]="query().search" [author]="query().author" (clearCriteria)="clearCriteria()" />
+    } @else if (result.items.length === 0) {
+      <div class="out-of-range">
+        <p>This page doesn't exist any more. New stories may have pushed the list around.</p>
+        <button type="button" class="out-of-range__action" (click)="onPageChange(result.totalPages)">
+          Go to last page ({{ result.totalPages }})
+        </button>
+      </div>
+    } @else {
+      <app-story-list
+        [stories]="result.items"
+        [firstRank]="(result.page - 1) * result.pageSize + 1"
+        (authorSelected)="onAuthorSelected($event)"
+      />
+    }
+
+    @if (result.totalCount > 0) {
+      <app-paginator
+        [page]="result.page"
+        [totalPages]="result.totalPages"
+        [pageSize]="result.pageSize"
+        [pageSizeOptions]="pageSizeOptions"
+        (pageChange)="onPageChange($event)"
+        (pageSizeChange)="onPageSizeChange($event)"
+      />
+    }
+  }
+}

@@ -1,0 +1,41 @@
+.panel {
+  margin: var(--space-5) 0;
+  padding: var(--space-6) var(--space-5);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: center;
+
+  &--error {
+    border-style: solid;
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
+  &__title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-weight: 600;
+  }
+
+  &__text {
+    margin: 0 auto var(--space-4);
+    max-width: 32rem;
+    color: var(--color-muted);
+  }
+
+  &__action {
+    min-height: 2.75rem;
+    padding: 0 var(--space-5);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-accent-hover);
+    }
+  }
+}

@@ -1,0 +1,43 @@
+<div class="paginator">
+  @if (totalPages() > 1) {
+    <nav class="paginator__pages" aria-label="Pagination">
+      <button type="button" class="paginator__step" [disabled]="!hasPrevious()" (click)="goTo(page() - 1)">
+        <span aria-hidden="true">←</span> Previous
+      </button>
+
+      <ol class="paginator__list">
+        @for (item of items(); track item.kind === 'page' ? item.page : item.id) {
+          <li>
+            @if (item.kind === 'page') {
+              <button
+                type="button"
+                class="paginator__page"
+                [class.paginator__page--current]="item.page === page()"
+                [attr.aria-current]="item.page === page() ? 'page' : null"
+                [attr.aria-label]="'Page ' + item.page"
+                (click)="goTo(item.page)"
+              >
+                {{ item.page }}
+              </button>
+            } @else {
+              <span class="paginator__gap" aria-hidden="true">…</span>
+            }
+          </li>
+        }
+      </ol>
+
+      <button type="button" class="paginator__step" [disabled]="!hasNext()" (click)="goTo(page() + 1)">
+        Next <span aria-hidden="true">→</span>
+      </button>
+    </nav>
+  }
+
+  <label class="paginator__size">
+    Per page
+    <select (change)="onPageSizeChange($event)">
+      @for (option of pageSizeOptions(); track option) {
+        <option [value]="option" [selected]="option === pageSize()">{{ option }}</option>
+      }
+    </select>
+  </label>
+</div>
