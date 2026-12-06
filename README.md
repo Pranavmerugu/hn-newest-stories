@@ -335,54 +335,13 @@ The full reasoning, with the alternatives considered, is in
 
 ## Deployment
 
-The app is deployed to Azure **manually from the Azure CLI**. CI/CD wasn't part of the brief, so it
-was left out (ADR-013).
+The live demo runs on Azure's free tiers:
+- **Angular app:** Azure Static Web Apps.
+- **API:** Azure App Service (Linux, .NET 10).
+- **Monitoring:** Application Insights.
 
-| Resource | Name | Region / tier |
-|---|---|---|
-| Resource group | `rg-hn-newest-stories` | East US |
-| App Service plan | `asp-hn-newest-stories` | West US 3, **F1 Free**, Linux |
-| Web app (API) | `hn-newest-stories-api-3s4ok` | .NET 10, HTTPS only, TLS 1.2+, FTP off |
-| Static Web App | `swa-hn-newest-stories` | Free, served from a global CDN |
-| Application Insights + Log Analytics | `appi-hn-newest-stories`, `log-hn-newest-stories` | East US |
-
-**Why these regions:** the subscription had no F1 quota in East US, so the API is in West US 3. The
-Free Static Web Apps plan isn't offered in East US, so the site's metadata is in East US 2.
-
-### Redeploy
-
-Run all the tests first. Then, from the repository root:
-
-```bash
-# API: publish, zip with the files at the root of the archive, deploy
-dotnet publish backend/src/HackerNews.Api -c Release -o publish/api
-cd publish/api && tar -a -c -f ../api.zip * && cd ../..
-az webapp deploy -g rg-hn-newest-stories -n hn-newest-stories-api-3s4ok --src-path publish/api.zip --type zip
-
-# Website: build, then upload with the Static Web Apps CLI (the key is read from Azure, never committed)
-cd frontend && npm run build
-SWA_CLI_DEPLOYMENT_TOKEN=$(az staticwebapp secrets list -g rg-hn-newest-stories -n swa-hn-newest-stories --query properties.apiKey -o tsv) \
-  npx @azure/static-web-apps-cli deploy dist/hn-reader/browser --env production
-```
-
-(In PowerShell, set the token with `$env:SWA_CLI_DEPLOYMENT_TOKEN = az staticwebapp secrets list …`.)
-
-### Production notes
-
-- **App settings:**
-  - `Cors__AllowedOrigins__0` holds the Static Web App URL.
-  - `APPLICATIONINSIGHTS_CONNECTION_STRING` enables telemetry.
-  - The startup command is `dotnet HackerNews.Api.dll`.
-- **Website headers:** they're set in `frontend/public/staticwebapp.config.json`, including a
-  strict Content-Security-Policy.
-  - The one inline script (the theme "no-flash" script in `index.html`) is allowed by its SHA-256
-    hash. **If you edit that script, update the hash.**
-  - Angular's critical-CSS inlining is turned off, so the page needs no `unsafe-inline` scripts or
-    event handlers.
-- **F1 sleeps when idle.** Switch to B1 to keep it warm:
-  `az appservice plan update -g rg-hn-newest-stories -n asp-hn-newest-stories --sku B1`.
-  B1 costs about US$13 a month.
-- **To remove everything:** `az group delete -n rg-hn-newest-stories`.
+Both apps were deployed manually with the Azure CLI. There's no CI/CD pipeline, because the brief
+doesn't ask for one. Details are in [ADR-013](docs/ARCHITECTURE.md).
 
 ---
 

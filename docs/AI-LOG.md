@@ -819,3 +819,18 @@ Answers to the AI's clarifying questions:
 - Added an optional editor line.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+---
+
+## Entry 21: Shorter deployment section in the README
+
+**Prompt (verbatim):**
+
+> also remove the deployment section or minimize it in a simple way
+
+**AI suggestion (summary):**
+- Cut the README's Deployment section to three short lines: what hosts each part, that deployment
+  was manual with no CI/CD, and a link to ADR-013.
+- Removed the resource table, the redeploy commands and the production notes from the README.
+  The details stay in ADR-013 in ARCHITECTURE.md.
+
+**My decision:** Accepted / Modified / Rejected – reason:
