@@ -391,6 +391,7 @@ SWA_CLI_DEPLOYMENT_TOKEN=$(az staticwebapp secrets list -g rg-hn-newest-stories 
 | The page shows "Hacker News is temporarily unavailable" | The API can't reach `hacker-news.firebaseio.com`. Check your internet connection or proxy settings, then press Retry. |
 | "You're going a little fast" | You hit the rate limit (120 requests a minute per IP). Wait a minute. |
 | `npm ci` warns about engines | Use Node 20.19+, 22.12+ or 24+. |
+| `npm ci` prints `npm warn install-scripts … msgpackr-extract` | Harmless. Recent npm versions skip some packages' install scripts until you approve them, and this optional native speed-up has a JavaScript fallback. Install, build and tests all work without it. |
 | Error logs while the back-end tests run | Expected: some tests deliberately trigger 500 and 503 responses. Look for `failed: 0`. |
 
 ---

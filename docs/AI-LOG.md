@@ -769,3 +769,35 @@ Answers to the AI's clarifying questions:
     search link worked.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 19: README, and making the first run work
+
+**Prompt (verbatim):**
+
+> yes write the detailed readme and steps to run locally should work perfectly in the first run along with tests
+
+**AI suggestion (summary):**
+- Before writing, removed four things that could trip up a reviewer's first run:
+  1. Moved `global.json` to the repo root. In `backend/` it only applied inside that folder, so
+     `dotnet test` from the root failed; the same bug hit CI.
+  2. Turned off the Angular CLI analytics prompt, which blocks the terminal on first use.
+  3. Made `npm test` run once instead of staying in watch mode, and added `test:watch`.
+  4. Replaced the `packageManager` pin, which can trigger Corepack prompts, with an `engines`
+     range.
+- Wrote README.md covering:
+  - the features mapped to the brief, a Mermaid architecture diagram and the repo layout;
+  - prerequisites, the run steps with the output to expect, and the tests with expected counts;
+  - configuration, the API reference and the design decisions;
+  - the manual Azure deployment, troubleshooting, and "Working with AI".
+- **Verified the README from a fresh clone, following it exactly:**
+  - 146 backend tests pass.
+  - `npm ci`, 83 frontend tests, lint, the format check and the build all pass.
+  - The API starts and warms the cache (200 stories in 3.8 s), and `npm start` runs with no
+    prompt.
+  - A headless browser rendered 20 stories through the dev proxy.
+  - One leftover dev server from earlier work was holding port 4200; it was stopped. That's an
+    environment issue, not a README issue.
+
+**My decision:** Accepted / Modified / Rejected – reason:
