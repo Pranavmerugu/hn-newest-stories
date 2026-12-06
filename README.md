@@ -14,10 +14,28 @@ for example) open their Hacker News discussion instead.
 > The API runs on Azure's **free** tier, which sleeps after about 20 minutes idle. If the first
 > visit takes a few seconds, the API is starting up and refilling its cache. Later requests are fast.
 
+### Screenshots
+
+These were captured from the live site.
+
+| Light theme | Dark theme |
+|---|---|
+| ![Newest stories, light theme](docs/screenshots/desktop-light.png) | ![Newest stories, dark theme](docs/screenshots/desktop-dark.png) |
+
+| Search ("show hn") | Stories without a link → **Discussion** badge |
+|---|---|
+| ![Search results for "show hn"](docs/screenshots/search.png) | ![Ask HN posts link to their discussion and show a Discussion badge](docs/screenshots/discussion-badge.png) |
+
+<p align="center">
+  <img src="docs/screenshots/mobile.png" alt="Narrow-screen layout" width="320" /><br />
+  <em>Narrow screen: the summary and "Per page" wrap under the heading.</em>
+</p>
+
 ---
 
 ## Contents
 
+0. [Screenshots](#screenshots)
 1. [Features](#features)
 2. [Architecture](#architecture)
 3. [Run it locally](#run-it-locally)

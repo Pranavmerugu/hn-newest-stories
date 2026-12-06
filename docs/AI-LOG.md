@@ -834,3 +834,26 @@ Answers to the AI's clarifying questions:
   The details stay in ADR-013 in ARCHITECTURE.md.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+---
+
+## Entry 22: Screenshots of the live site
+
+**Prompt (verbatim):**
+
+> can you add somewhere screenshots of the live app site
+
+**AI suggestion (summary):**
+- Captured five screenshots from the live site with headless Edge, after waking the API so they
+  show real data:
+  - light and dark themes;
+  - a "show hn" search;
+  - Ask HN posts with the "Discussion" badge (no link);
+  - a narrow-screen layout.
+- **The first narrow-screen shot (390 px) came out cropped.** Re-capturing at 500 px gave an
+  identical layout that fits fully, which showed the cropping was headless Chromium's minimum
+  window width on Windows, not an app bug. The 500 px image is used. True 390 px phone rendering
+  was not verified with this tool.
+- Added a Screenshots section under the live-demo links in the README. The images are in
+  `docs/screenshots/`.
+
+**My decision:** Accepted / Modified / Rejected – reason:
