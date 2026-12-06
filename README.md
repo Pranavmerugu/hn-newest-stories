@@ -121,16 +121,22 @@ on Windows, macOS and Linux.
 
 ### 1. Prerequisites
 
-| Tool | Version | Check with |
-|---|---|---|
-| **.NET SDK** | **10.0** (10.0.100 or newer) | `dotnet --list-sdks` |
-| **Node.js** | **20.19+, 22.12+ or 24+** | `node --version` |
-| npm | comes with Node | `npm --version` |
-| Git | any recent | `git --version` |
+| Tool | Version | Check with | Download |
+|---|---|---|---|
+| **.NET SDK** | **10.0** (10.0.100 or newer) | `dotnet --list-sdks` | https://dotnet.microsoft.com/download/dotnet/10.0 |
+| **Node.js** | **20.19+, 22.12+ or 24+** (the LTS installer is fine) | `node --version` | https://nodejs.org/en/download |
+| npm | comes with Node.js | `npm --version` | installed with Node.js |
+| Git | any recent | `git --version` | https://git-scm.com/downloads |
+| Angular CLI | **no separate install needed** | – | installed into the project by `npm ci` |
 
 - **.NET:** if you have a newer SDK (such as 11) but no .NET 10 SDK, also install the **.NET 10
-  runtime** (the ASP.NET Core 10 runtime), because the projects target `net10.0`. Download it from
-  https://dotnet.microsoft.com/download/dotnet/10.0.
+  runtime** (the ASP.NET Core 10 runtime), because the projects target `net10.0`. It's on the same
+  download page.
+- **Angular:** the project carries its own Angular CLI (v21) as a dev dependency. `npm start`,
+  `npm test` and `npm run build` use that copy, so a global `npm install -g @angular/cli` isn't
+  needed, and a different global version won't interfere.
+- **Optional editor:** [Visual Studio Code](https://code.visualstudio.com/download) with the
+  C# Dev Kit and Angular Language Service extensions, or Visual Studio 2026 / JetBrains Rider.
 - **Internet:** the API calls the public Hacker News API, so you need a connection. The tests don't.
 - **Ports:** 5080 (API) and 4200 (Angular) must be free.
 - **Accounts:** none needed, and no secrets or HTTPS certificates either.
