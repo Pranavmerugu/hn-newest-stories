@@ -620,7 +620,7 @@ Answer to the AI's clarifying question (search scope):
 - Confirmed that `MaxStories` can be set in `appsettings.json`, as the environment variable
   `HackerNews__MaxStories`, in App Service app settings, or on the command line. It is validated
   at startup (1–500).
-- Explained that the repo is local only (`C:\Users\satis\hn-newest-stories`) until the GitHub step,
+- Explained that the repo is local only (the local project folder) until the GitHub step,
   and that the developer will run `gh auth login` themselves.
 
 **My decision:** Accepted / Modified / Rejected – reason:
