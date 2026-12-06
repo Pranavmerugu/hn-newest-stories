@@ -55,7 +55,9 @@ describe('StoriesApiService', () => {
   it('propagates HTTP errors to the caller', () => {
     let status: number | undefined;
 
-    service.getStories({ page: 1, pageSize: 20, search: '' }).subscribe({ error: (e) => (status = e.status) });
+    service
+      .getStories({ page: 1, pageSize: 20, search: '' })
+      .subscribe({ error: (e) => (status = e.status) });
     http.expectOne(() => true).flush(null, { status: 503, statusText: 'Service Unavailable' });
 
     expect(status).toBe(503);

@@ -16,9 +16,14 @@ export function parseStoryQuery(params: ParamMap): StoryQuery {
   const pageSize = toInt(params.get(URL_PARAMS.pageSize));
 
   return {
-    page: Math.max(STORY_QUERY_LIMITS.defaultPage, toInt(params.get(URL_PARAMS.page)) ?? STORY_QUERY_LIMITS.defaultPage),
+    page: Math.max(
+      STORY_QUERY_LIMITS.defaultPage,
+      toInt(params.get(URL_PARAMS.page)) ?? STORY_QUERY_LIMITS.defaultPage,
+    ),
     pageSize: isAllowedPageSize(pageSize) ? pageSize : STORY_QUERY_LIMITS.defaultPageSize,
-    search: (params.get(URL_PARAMS.search) ?? '').trim().slice(0, STORY_QUERY_LIMITS.maxSearchLength),
+    search: (params.get(URL_PARAMS.search) ?? '')
+      .trim()
+      .slice(0, STORY_QUERY_LIMITS.maxSearchLength),
   };
 }
 
@@ -39,5 +44,7 @@ function toInt(value: string | null): number | null {
 }
 
 function isAllowedPageSize(value: number | null): value is number {
-  return value !== null && (STORY_QUERY_LIMITS.pageSizeOptions as readonly number[]).includes(value);
+  return (
+    value !== null && (STORY_QUERY_LIMITS.pageSizeOptions as readonly number[]).includes(value)
+  );
 }

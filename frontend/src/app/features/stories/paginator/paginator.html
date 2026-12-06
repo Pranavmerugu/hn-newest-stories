@@ -1,7 +1,12 @@
 <div class="paginator">
   @if (totalPages() > 1) {
     <nav class="paginator__pages" aria-label="Pagination">
-      <button type="button" class="paginator__step" [disabled]="!hasPrevious()" (click)="goTo(page() - 1)">
+      <button
+        type="button"
+        class="paginator__step"
+        [disabled]="!hasPrevious()"
+        (click)="goTo(page() - 1)"
+      >
         <span aria-hidden="true">←</span> Previous
       </button>
 
@@ -26,7 +31,12 @@
         }
       </ol>
 
-      <button type="button" class="paginator__step" [disabled]="!hasNext()" (click)="goTo(page() + 1)">
+      <button
+        type="button"
+        class="paginator__step"
+        [disabled]="!hasNext()"
+        (click)="goTo(page() + 1)"
+      >
         Next <span aria-hidden="true">→</span>
       </button>
     </nav>

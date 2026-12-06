@@ -15,14 +15,18 @@ describe('SearchBox', () => {
     const { element } = await render();
 
     const input = element.querySelector('input')!;
-    expect(element.querySelector(`label[for="${input.id}"]`)?.textContent).toContain('Find in titles');
+    expect(element.querySelector(`label[for="${input.id}"]`)?.textContent).toContain(
+      'Find in titles',
+    );
   });
 
   it('explains the plain-word matching in a hint linked to the input', async () => {
     const { element } = await render();
 
     const hintId = element.querySelector('input')!.getAttribute('aria-describedby')!;
-    expect(element.querySelector(`#${hintId}`)?.textContent).toContain('all your words, in any order');
+    expect(element.querySelector(`#${hintId}`)?.textContent).toContain(
+      'all your words, in any order',
+    );
   });
 
   it('emits on every keystroke (debouncing is the page’s job)', async () => {

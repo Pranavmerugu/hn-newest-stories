@@ -29,7 +29,9 @@ export class ThemeService {
   });
 
   constructor() {
-    this.mediaQuery?.addEventListener('change', (event) => this.systemPrefersDark.set(event.matches));
+    this.mediaQuery?.addEventListener('change', (event) =>
+      this.systemPrefersDark.set(event.matches),
+    );
 
     effect(() => this.document.documentElement.setAttribute('data-theme', this.theme()));
   }

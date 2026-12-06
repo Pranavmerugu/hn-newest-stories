@@ -24,7 +24,9 @@ describe('App shell', () => {
   it('theme toggle switches theme and updates its accessible label', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.theme-toggle')!;
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '.theme-toggle',
+    )!;
 
     expect(button.getAttribute('aria-label')).toBe('Switch to dark theme');
     button.click();

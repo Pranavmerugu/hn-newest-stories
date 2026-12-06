@@ -8,7 +8,11 @@ export type PageItem = { kind: 'page'; page: number } | { kind: 'gap'; id: strin
  *
  * e.g. current 6 of 20 → 1 … 5 6 7 … 20
  */
-export function buildPageWindow(current: number, total: number, siblings: number = PAGINATION.siblingCount): PageItem[] {
+export function buildPageWindow(
+  current: number,
+  total: number,
+  siblings: number = PAGINATION.siblingCount,
+): PageItem[] {
   if (total < 1) {
     return [];
   }

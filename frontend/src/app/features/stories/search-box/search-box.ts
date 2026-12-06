@@ -25,10 +25,19 @@ import { STORY_QUERY_LIMITS } from '../../../core/constants/app.constants';
           (keydown.escape)="valueChange.emit('')"
         />
         @if (value()) {
-          <button type="button" class="field__clear" aria-label="Clear search" (click)="valueChange.emit('')">×</button>
+          <button
+            type="button"
+            class="field__clear"
+            aria-label="Clear search"
+            (click)="valueChange.emit('')"
+          >
+            ×
+          </button>
         }
       </div>
-      <p id="story-search-hint" class="field__hint">Matches titles containing all your words, in any order. Part of a word works too.</p>
+      <p id="story-search-hint" class="field__hint">
+        Matches titles containing all your words, in any order. Part of a word works too.
+      </p>
     </div>
   `,
   styleUrl: './search-box.scss',

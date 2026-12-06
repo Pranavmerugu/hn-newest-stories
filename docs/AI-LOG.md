@@ -605,3 +605,73 @@ Answer to the AI's clarifying question (search scope):
 - The developer chose to keep 200. No code changed.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 14: Configurability and the repo location
+
+**Prompts (verbatim):**
+
+> but the maxstories is configurable right
+
+> where I can check the repo
+
+**AI suggestion (summary):**
+- Confirmed that `MaxStories` can be set in `appsettings.json`, as the environment variable
+  `HackerNews__MaxStories`, in App Service app settings, or on the command line. It is validated
+  at startup (1–500).
+- Explained that the repo is local only (`C:\Users\satis\hn-newest-stories`) until the GitHub step,
+  and that the developer will run `gh auth login` themselves.
+
+**My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 15: Standards review and hardening
+
+**Prompts (verbatim):**
+
+> okay before we do the deployment and source control
+> I'll ask few things
+> Did our app have following things
+> 1)Solid principles
+> 2)Design patterns as per need
+> 3)code maintainability
+> 4)code readbility
+> 5)Scalability and security
+> 6)logging and tracebility
+> 7)Performance and Resource Management
+> for dotnet app
+>
+> [pasted:] Angular coding standards
+> 1. Naming conventions – PascalCase for components/classes, camelCase for variables and methods
+> 2. Component structure – Keep components small; separate business logic into services
+> 3. Folder structure – Organize by feature rather than technical layer
+> 4. TypeScript – Enable strict mode; avoid any
+> 5. API calls – Use Angular HttpClient through services
+> 6. Error handling – Centralized HTTP error handling using an interceptor
+> 7. State management – Use RxJS or Angular Signals; avoid unnecessary state libraries
+> 8. Code quality – ESLint and Prettier
+> 9. Security – Avoid direct DOM manipulation and sanitize untrusted content
+> 10. Testing – Unit tests for services and important components
+
+> yes fix them
+
+**AI suggestion (summary):**
+- Checked the code against both lists instead of answering from memory. Reported that most areas
+  were met and named four gaps:
+  1. no rate limiting;
+  2. no security headers or HSTS;
+  3. no Angular HTTP interceptor;
+  4. no ESLint (Prettier was configured but had never been run).
+- **Fixed them:**
+  - Per-IP fixed-window rate limiting with 429 ProblemDetails.
+  - Security headers on all responses, including error responses.
+  - HSTS in production, with HTTPS enforced by App Service rather than a redirect.
+  - A functional HTTP error interceptor with an `ApiError` type and a `Logger` service.
+  - ESLint (`angular-eslint`, no `any`, no stray `console`) with Prettier, applied to every file.
+- Added ADR-017.
+- **Results:** 146 backend tests (9 new) and 82 frontend tests (7 new) pass. Lint, the Prettier
+  check and the production build are clean.
+
+**My decision:** Accepted / Modified / Rejected – reason:

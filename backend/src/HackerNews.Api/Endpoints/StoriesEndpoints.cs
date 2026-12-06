@@ -1,3 +1,4 @@
+using HackerNews.Api.Configuration;
 using HackerNews.Api.Constants;
 using HackerNews.Application.Abstractions;
 using HackerNews.Application.Common;
@@ -13,10 +14,12 @@ public static class StoriesEndpoints
     {
         app.MapGroup(ApiRoutes.Stories.Group)
             .WithTags(ApiRoutes.Stories.Tag)
+            .RequireRateLimiting(RateLimitingOptions.PolicyName)
             .MapGet(ApiRoutes.Stories.List, GetStoriesAsync)
             .WithName(ApiRoutes.Stories.ListEndpointName)
             .WithSummary("Pages through the newest stories, optionally searching titles.")
             .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         return app;

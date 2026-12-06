@@ -9,7 +9,10 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
         <li class="skeleton__row">
           <span class="skeleton__block skeleton__rank"></span>
           <span class="skeleton__lines">
-            <span class="skeleton__block skeleton__title" [style.width.%]="60 + ((row * 17) % 35)"></span>
+            <span
+              class="skeleton__block skeleton__title"
+              [style.width.%]="60 + ((row * 17) % 35)"
+            ></span>
             <span class="skeleton__block skeleton__meta"></span>
           </span>
         </li>
@@ -36,7 +39,12 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     .skeleton__block {
       display: block;
       border-radius: var(--radius-sm);
-      background: linear-gradient(90deg, var(--color-skeleton) 0%, var(--color-surface) 50%, var(--color-skeleton) 100%);
+      background: linear-gradient(
+        90deg,
+        var(--color-skeleton) 0%,
+        var(--color-surface) 50%,
+        var(--color-skeleton) 100%
+      );
       background-size: 200% 100%;
       animation: shimmer 1.4s ease-in-out infinite;
     }

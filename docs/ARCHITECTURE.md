@@ -24,6 +24,7 @@ leaves room for the developer's own rationale.
 | 014 | Search | Plain-word title search: every word must appear, whole or partial (author filter removed) |
 | 015 | Angular version | Angular 21 (LTS) |
 | 016 | Logging, error handling, configuration | Structured logs + OpenTelemetry, chained IExceptionHandlers, validated options, constants classes |
+| 017 | Hardening and code quality | Per-IP rate limit, security headers, HSTS; Angular error interceptor; ESLint + Prettier |
 
 ---
 
@@ -394,6 +395,40 @@ leaves room for the developer's own rationale.
   first request. Choosing the logging sink is a configuration decision, not a code change.
 - **Developer's direction:** asked for industry-standard logging, exception handling and
   configuration, and for constants classes instead of hardcoded values.
+
+## ADR-017: Security hardening and front-end code quality
+
+- **Decision:**
+  - **Rate limiting (API):** ASP.NET Core's built-in limiter. It's a fixed window per client IP,
+    120 requests a minute by default, configurable under `RateLimiting`. It applies to
+    `/api/stories` but not to `/health`. A rejected request gets a **429** ProblemDetails with
+    `Retry-After`. The client IP is not logged, because it's personal data. On App Service the real
+    client IP comes from `X-Forwarded-For`, which the platform enables with
+    `ASPNETCORE_FORWARDEDHEADERS_ENABLED`.
+  - **Security headers (API):** every response, including error responses, carries
+    `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and a
+    CSP that allows nothing (`default-src 'none'; frame-ancestors 'none'`), since the API only
+    returns JSON.
+  - **HTTPS:** HSTS for one year outside Development. There's deliberately **no HTTPS redirect**:
+    Microsoft advises APIs not to redirect, because a redirect means the request was already sent
+    in clear text and API clients may not follow it. HTTPS is enforced by App Service's
+    "HTTPS Only" setting instead.
+  - **Angular HTTP error interceptor:** every failed call is logged once through a `Logger`
+    service, with method, URL, status and the server `traceId`, and becomes an `ApiError` with a
+    friendly message. Components never handle raw `HttpErrorResponse`s. Retrying stays a UI choice.
+  - **ESLint + Prettier:** `angular-eslint` with the recommended TypeScript, template and template
+    accessibility rules. It also bans `any`, and allows `console` only in the `Logger` (and
+    `main.ts`, which runs before dependency injection exists). `eslint-config-prettier` lets
+    Prettier own formatting. Scripts: `npm run lint`, `npm run format:check`.
+- **Alternatives considered:**
+  - Rate limiting only at the edge (Azure Front Door or API Management). That's extra cost and
+    infrastructure for one small API.
+  - A token-bucket or sliding-window limiter. A fixed window is the simplest to explain and to test.
+  - `UseHttpsRedirection`.
+  - Handling errors in each component with `catchError`.
+- **Reason:** These close the gaps found in a standards review requested by the developer. Each
+  one is covered by tests.
+- **Developer's direction:** asked for the gaps found in the review to be fixed.
 
 ---
 

@@ -14,7 +14,9 @@
       type="button"
       class="theme-toggle"
       (click)="themeService.toggle()"
-      [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+      [attr.aria-label]="
+        themeService.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+      "
       [attr.aria-pressed]="themeService.theme() === 'dark'"
     >
       <span aria-hidden="true">{{ themeService.theme() === 'dark' ? '☀' : '☾' }}</span>

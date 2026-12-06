@@ -16,9 +16,12 @@ describe('parseStoryQuery', () => {
     expect(parseStoryQuery(convertToParamMap({ page })).page).toBe(1);
   });
 
-  it.each(['7', '0', '500', 'x'])('normalises page size "%s" that is not an option to the default', (size) => {
-    expect(parseStoryQuery(convertToParamMap({ size })).pageSize).toBe(20);
-  });
+  it.each(['7', '0', '500', 'x'])(
+    'normalises page size "%s" that is not an option to the default',
+    (size) => {
+      expect(parseStoryQuery(convertToParamMap({ size })).pageSize).toBe(20);
+    },
+  );
 
   it('trims and caps search to the API limit', () => {
     const query = parseStoryQuery(convertToParamMap({ q: `  ${'a'.repeat(150)}  ` }));
@@ -43,7 +46,9 @@ describe('toQueryParams', () => {
   it('round-trips through parseStoryQuery', () => {
     const original = { search: 'rust', page: 4, pageSize: 10 };
     const params = Object.fromEntries(
-      Object.entries(toQueryParams(original)).filter(([, v]) => v !== null).map(([k, v]) => [k, String(v)]),
+      Object.entries(toQueryParams(original))
+        .filter(([, v]) => v !== null)
+        .map(([k, v]) => [k, String(v)]),
     );
 
     expect(parseStoryQuery(convertToParamMap(params))).toEqual(original);

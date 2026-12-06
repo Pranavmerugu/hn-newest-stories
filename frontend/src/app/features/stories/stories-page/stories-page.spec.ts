@@ -1,10 +1,16 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  TestRequest,
+} from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { aPage, aStory } from '../../../../testing/story-fixtures';
 import { API_BASE_URL } from '../../../core/api/api-base-url.token';
+import { httpErrorInterceptor } from '../../../core/api/http-error.interceptor';
+import { Logger } from '../../../core/logging/logger.service';
 import { ERROR_MESSAGES } from '../../../core/constants/messages.constants';
 import { PagedResult, Story } from '../../../core/models/story.model';
 import { StoriesPage } from './stories-page';
@@ -17,7 +23,8 @@ describe('StoriesPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: '', component: StoriesPage }]),
-        provideHttpClient(),
+        provideHttpClient(withInterceptors([httpErrorInterceptor])),
+        { provide: Logger, useValue: { error: () => undefined } },
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: '' },
       ],
@@ -33,7 +40,8 @@ describe('StoriesPage', () => {
 
   const storiesRequest = (): TestRequest => http.expectOne((r) => r.url === '/api/stories');
   const element = () => harness.routeNativeElement!;
-  const text = (selector: string) => element().querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
+  const text = (selector: string) =>
+    element().querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
   const currentUrl = () => TestBed.inject(Router).url;
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -58,7 +66,10 @@ describe('StoriesPage', () => {
     expect(element().querySelector('app-story-skeleton')).not.toBeNull();
     expect(text('[role="status"]')).toBe('Loading stories…');
 
-    await respond(storiesRequest(), aPage([aStory({ id: 1 }), aStory({ id: 2 })], { totalCount: 45 }));
+    await respond(
+      storiesRequest(),
+      aPage([aStory({ id: 1 }), aStory({ id: 2 })], { totalCount: 45 }),
+    );
 
     expect(element().querySelector('app-story-skeleton')).toBeNull();
     expect(element().querySelectorAll('app-story-row').length).toBe(2);

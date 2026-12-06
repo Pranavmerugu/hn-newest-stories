@@ -13,7 +13,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, debounceTime, filter, map, of, startWith, switchMap } from 'rxjs';
 import { toUserMessage } from '../../../core/api/error-message';
 import { StoriesApiService } from '../../../core/api/stories-api.service';
-import { SKELETON_ROW_COUNT, STORY_QUERY_LIMITS, UI_TIMING } from '../../../core/constants/app.constants';
+import {
+  SKELETON_ROW_COUNT,
+  STORY_QUERY_LIMITS,
+  UI_TIMING,
+} from '../../../core/constants/app.constants';
 import { PagedResult, Story, StoryQuery } from '../../../core/models/story.model';
 import { Paginator } from '../paginator/paginator';
 import { SearchBox } from '../search-box/search-box';
@@ -55,7 +59,9 @@ export class StoriesPage {
 
   private readonly queryParams = toSignal(this.route.queryParamMap, { requireSync: true });
 
-  protected readonly query = computed(() => parseStoryQuery(this.queryParams()), { equal: sameQuery });
+  protected readonly query = computed(() => parseStoryQuery(this.queryParams()), {
+    equal: sameQuery,
+  });
 
   /** Text in the search box: follows the URL (e.g. back button) but runs ahead of it while debouncing. */
   protected readonly searchInput = linkedSignal(() => this.query().search);
@@ -67,7 +73,9 @@ export class StoriesPage {
       switchMap(({ query }) =>
         this.api.getStories(query).pipe(
           map((result): LoadState => ({ status: 'success', result })),
-          catchError((error: unknown) => of<LoadState>({ status: 'error', message: toUserMessage(error) })),
+          catchError((error: unknown) =>
+            of<LoadState>({ status: 'error', message: toUserMessage(error) }),
+          ),
           startWith<LoadState>({ status: 'loading' }),
         ),
       ),

@@ -1,8 +1,11 @@
+using System.Threading.RateLimiting;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
 using HackerNews.Api.Constants;
 using HackerNews.Api.ErrorHandling;
+using HackerNews.Api.Security;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.HttpLogging;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 
 namespace HackerNews.Api.Configuration;
@@ -42,6 +45,46 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
+
+    /// <summary>
+    /// Fixed-window limit per client IP, applied to the stories endpoints (not health probes). Protects the API and,
+    /// through it, Hacker News. Behind Azure App Service the real client IP comes from X-Forwarded-For, which the
+    /// platform enables via ASPNETCORE_FORWARDEDHEADERS_ENABLED.
+    /// </summary>
+    public static IServiceCollection AddClientRateLimiting(this IServiceCollection services)
+    {
+        services.AddSingleton<IValidateOptions<RateLimitingOptions>, RateLimitingOptionsValidator>();
+        services.AddOptions<RateLimitingOptions>()
+            .BindConfiguration(RateLimitingOptions.SectionName)
+            .ValidateOnStart();
+
+        services.AddRateLimiter(_ => { });
+        services.AddOptions<RateLimiterOptions>()
+            .Configure<IOptions<RateLimitingOptions>>((limiter, settings) =>
+            {
+                limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                limiter.OnRejected = RateLimitRejection.WriteProblemAsync;
+                limiter.AddPolicy(RateLimitingOptions.PolicyName, httpContext =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        httpContext.Connection.RemoteIpAddress?.ToString() ?? ApiConstants.RateLimiting.UnknownClientPartition,
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = settings.Value.PermitLimit,
+                            Window = settings.Value.Window,
+                            QueueLimit = 0,
+                        }));
+            });
+
+        return services;
+    }
+
+    /// <summary>HSTS tells browsers to use HTTPS only; sent on HTTPS responses outside Development.</summary>
+    public static IServiceCollection AddStrictTransportSecurity(this IServiceCollection services) =>
+        services.AddHsts(options =>
+        {
+            options.MaxAge = TimeSpan.FromDays(ApiConstants.SecurityHeaders.HstsMaxAgeDays);
+            options.IncludeSubDomains = true;
+        });
 
     /// <summary>
     /// One structured access-log line per request, plus OpenTelemetry (traces, metrics, logs) exported to

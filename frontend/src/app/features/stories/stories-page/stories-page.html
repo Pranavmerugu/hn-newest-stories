@@ -22,12 +22,19 @@
     } @else if (result.items.length === 0) {
       <div class="out-of-range">
         <p>This page doesn't exist any more. New stories may have pushed the list around.</p>
-        <button type="button" class="out-of-range__action" (click)="onPageChange(result.totalPages)">
+        <button
+          type="button"
+          class="out-of-range__action"
+          (click)="onPageChange(result.totalPages)"
+        >
           Go to last page ({{ result.totalPages }})
         </button>
       </div>
     } @else {
-      <app-story-list [stories]="result.items" [firstRank]="(result.page - 1) * result.pageSize + 1" />
+      <app-story-list
+        [stories]="result.items"
+        [firstRank]="(result.page - 1) * result.pageSize + 1"
+      />
     }
 
     @if (result.totalCount > 0) {

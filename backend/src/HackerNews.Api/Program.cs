@@ -1,6 +1,7 @@
 using HackerNews.Api.Configuration;
 using HackerNews.Api.Constants;
 using HackerNews.Api.Endpoints;
+using HackerNews.Api.Security;
 using HackerNews.Application;
 using HackerNews.Infrastructure;
 
@@ -11,6 +12,8 @@ builder.Services
     .AddInfrastructure(builder.Configuration)
     .AddErrorHandling()
     .AddFrontendCors()
+    .AddClientRateLimiting()
+    .AddStrictTransportSecurity()
     .AddObservability(builder.Configuration);
 
 builder.Services.AddValidation();
@@ -19,10 +22,20 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
+app.UseSecurityHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+
+// HTTPS is enforced by the host (App Service "HTTPS Only"), not by redirecting: API clients don't follow
+// redirects reliably and a redirect would already have sent the request in clear text.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
 app.UseHttpLogging();
 app.UseCors(FrontendCorsOptions.PolicyName);
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {

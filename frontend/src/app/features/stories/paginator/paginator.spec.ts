@@ -24,7 +24,9 @@ describe('Paginator', () => {
   /** Finds a button by exact aria-label ("Page 10") or by its visible text ("Previous"). */
   const button = (name: string) =>
     [...element.querySelectorAll('button')].find(
-      (b) => b.getAttribute('aria-label') === name || (!b.hasAttribute('aria-label') && b.textContent?.includes(name)),
+      (b) =>
+        b.getAttribute('aria-label') === name ||
+        (!b.hasAttribute('aria-label') && b.textContent?.includes(name)),
     )!;
 
   it('is a labelled navigation landmark with the current page marked', async () => {

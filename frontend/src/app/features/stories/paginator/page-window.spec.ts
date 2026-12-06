@@ -1,7 +1,8 @@
 import { buildPageWindow, PageItem } from './page-window';
 
 /** Renders items compactly: pages as numbers, gaps as "…". */
-const render = (items: PageItem[]) => items.map((i) => (i.kind === 'page' ? String(i.page) : '…')).join(' ');
+const render = (items: PageItem[]) =>
+  items.map((i) => (i.kind === 'page' ? String(i.page) : '…')).join(' ');
 
 describe('buildPageWindow', () => {
   it.each([

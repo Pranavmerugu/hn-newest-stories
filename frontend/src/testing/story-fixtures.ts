@@ -12,7 +12,10 @@ export function aStory(overrides: Partial<Story> = {}): Story {
   };
 }
 
-export function aPage(items: Story[], overrides: Partial<PagedResult<Story>> = {}): PagedResult<Story> {
+export function aPage(
+  items: Story[],
+  overrides: Partial<PagedResult<Story>> = {},
+): PagedResult<Story> {
   const pageSize = overrides.pageSize ?? 20;
   const totalCount = overrides.totalCount ?? items.length;
   return {

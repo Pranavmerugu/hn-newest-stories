@@ -18,7 +18,9 @@ describe('StoryRow', () => {
   const titleLink = () => element.querySelector<HTMLAnchorElement>('.story__link')!;
 
   it('links the title to the article and shows its domain', async () => {
-    await render(aStory({ url: 'https://example.com/post', domain: 'example.com', title: 'Hello' }));
+    await render(
+      aStory({ url: 'https://example.com/post', domain: 'example.com', title: 'Hello' }),
+    );
 
     expect(titleLink().textContent).toContain('Hello');
     expect(titleLink().getAttribute('href')).toBe('https://example.com/post');
@@ -27,7 +29,9 @@ describe('StoryRow', () => {
   });
 
   it('falls back to the HN discussion and shows a badge when there is no URL', async () => {
-    await render(aStory({ id: 42, url: null, domain: null, hnUrl: 'https://news.ycombinator.com/item?id=42' }));
+    await render(
+      aStory({ id: 42, url: null, domain: null, hnUrl: 'https://news.ycombinator.com/item?id=42' }),
+    );
 
     expect(titleLink().getAttribute('href')).toBe('https://news.ycombinator.com/item?id=42');
     expect(element.querySelector('.story__badge')?.textContent).toContain('Discussion');

@@ -24,6 +24,9 @@ public sealed class HackerNewsApiFactory : WebApplicationFactory<Program>
     /// <summary>Off by default so tests control exactly when HN is called.</summary>
     public bool WarmUpOnStartup { get; init; }
 
+    /// <summary>High by default so only the rate-limit tests ever hit the limit (all test requests share one partition).</summary>
+    public int RateLimitPermitLimit { get; init; } = 10_000;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Production");
@@ -33,6 +36,7 @@ public sealed class HackerNewsApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("HackerNews:IdsCacheDuration", IdsCacheDuration.ToString("c", System.Globalization.CultureInfo.InvariantCulture));
         builder.UseSetting("HackerNews:Resilience:RetryBaseDelay", "00:00:00");
         builder.UseSetting("HackerNews:Resilience:MaxRetryAttempts", "1");
+        builder.UseSetting("RateLimiting:PermitLimit", RateLimitPermitLimit.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
         builder.ConfigureTestServices(services =>
         {
