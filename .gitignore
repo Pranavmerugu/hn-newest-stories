@@ -491,7 +491,11 @@ node_modules/
 .angular/
 dist/
 coverage/
+out-tsc/
+tmp/
 *.tsbuildinfo
+npm-debug.log*
+yarn-error.log
 
 # --- OS / editors ---
 .DS_Store
