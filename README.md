@@ -172,6 +172,12 @@ Check it in a browser or with curl:
 
 The API warms its cache at startup, so the first story request is fast after a few seconds.
 
+> **Prefer an IDE?**
+> 1. Open `backend/HackerNews.slnx` in Visual Studio 2026, JetBrains Rider, or VS Code with
+>    C# Dev Kit.
+> 2. Set **HackerNews.Api** as the startup project and pick the **http** launch profile.
+> 3. Press **F5**. It's the same API on the same port, 5080.
+
 ### 4. Start the Angular app (terminal 2)
 
 ```bash
@@ -188,6 +194,19 @@ During development the Angular dev server forwards `/api/*` to `http://localhost
 ### 5. Stop
 
 Press `Ctrl+C` in each terminal.
+
+### Quick reference
+
+| Task | Run from | Command |
+|---|---|---|
+| Start the API | repository root | `dotnet run --project backend/src/HackerNews.Api --launch-profile http` |
+| Back-end tests | repository root | `dotnet test --solution backend/HackerNews.slnx` |
+| Install front-end packages | `frontend/` | `npm ci` |
+| Start the Angular app | `frontend/` | `npm start` → http://localhost:4200 |
+| Front-end tests | `frontend/` | `npm test` |
+| Lint / format check | `frontend/` | `npm run lint`, then `npm run format:check` |
+| Production build | `frontend/` | `npm run build` |
+| Check tool versions | anywhere | `dotnet --list-sdks`, `node --version`, `npm --version` |
 
 ---
 
@@ -358,6 +377,7 @@ doesn't ask for one. Details are in [ADR-013](docs/ARCHITECTURE.md).
 
 | Symptom | Fix |
 |---|---|
+| `'dotnet'`, `'node'` or `'npm' is not recognized` (Windows) | Open a **new** terminal (or restart VS Code) after installing; installers only update the PATH for new terminals. If it still fails, add `C:\Program Files\dotnet\` and `C:\Program Files\nodejs\` to your user PATH: press **Win + R**, type `sysdm.cpl`, then **Advanced → Environment Variables → Path → Edit**. Open a new terminal afterwards. |
 | `The framework 'Microsoft.AspNetCore.App', version '10.0.x' was not found` | Install the .NET 10 runtime (or SDK): see Prerequisites. |
 | `A compatible .NET SDK was not found` / `global.json` errors | Install a .NET 10 SDK (10.0.100 or newer). |
 | `Address already in use` on 5080 or 4200 | Stop whatever is using the port, or run `npm start -- --port 4300`. The API's port is in `backend/src/HackerNews.Api/Properties/launchSettings.json`; if you change it, update `frontend/proxy.conf.json` too. |
