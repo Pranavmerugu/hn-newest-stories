@@ -801,3 +801,21 @@ Answers to the AI's clarifying questions:
     environment issue, not a README issue.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 20: Download links in the README
+
+**Prompt (verbatim):**
+
+> did you include links for node and angular download
+
+**AI suggestion (summary):**
+- Only .NET had a link. Added download links for the .NET 10 SDK, Node.js and Git to the
+  prerequisites table.
+- Explained that Angular needs no separate download: `npm ci` installs the project's own Angular
+  CLI (v21), which `npm start`, `npm test` and `npm run build` use. A global CLI isn't needed, and
+  a different global version won't interfere.
+- Added an optional editor line.
+
+**My decision:** Accepted / Modified / Rejected – reason:
