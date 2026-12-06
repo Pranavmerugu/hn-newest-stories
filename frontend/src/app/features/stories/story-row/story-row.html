@@ -15,22 +15,15 @@
     </h2>
 
     <p class="story__meta">
-      <span>{{ s.score | plural: 'point' }}</span>
-      <span>
-        by
-        <button
-          type="button"
-          class="story__author"
-          [attr.aria-label]="'Show only stories by ' + s.author"
-          (click)="authorSelected.emit(s.author)"
-        >
-          {{ s.author }}
-        </button>
-      </span>
-      <time [attr.datetime]="s.publishedAt" [title]="s.publishedAt">{{ s.publishedAt | relativeTime }}</time>
-      <a class="story__comments" [href]="s.hnUrl" target="_blank" rel="noopener noreferrer">
-        {{ s.commentCount | plural: 'comment' }}<span class="visually-hidden"> on Hacker News (opens in a new tab)</span>
-      </a>
+      by
+      <button
+        type="button"
+        class="story__author"
+        [attr.aria-label]="'Show only stories by ' + s.author"
+        (click)="authorSelected.emit(s.author)"
+      >
+        {{ s.author }}
+      </button>
     </p>
   </div>
 </article>

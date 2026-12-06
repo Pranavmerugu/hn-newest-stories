@@ -9,9 +9,6 @@ export function aStory(overrides: Partial<Story> = {}): Story {
     domain: 'example.com',
     hnUrl: `https://news.ycombinator.com/item?id=${id}`,
     author: 'alice',
-    score: 10,
-    commentCount: 2,
-    publishedAt: new Date().toISOString(),
     ...overrides,
   };
 }

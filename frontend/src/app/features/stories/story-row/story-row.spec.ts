@@ -44,16 +44,11 @@ describe('StoryRow', () => {
     }
   });
 
-  it('shows score, author, relative time and comment count', async () => {
-    const publishedAt = new Date(Date.now() - 3 * 3600 * 1000).toISOString();
-    await render(aStory({ score: 1, author: 'pg', commentCount: 57, publishedAt }));
+  it('shows only the author as metadata', async () => {
+    await render(aStory({ author: 'pg' }));
 
-    const meta = element.querySelector('.story__meta')!.textContent!.replace(/\s+/g, ' ');
-    expect(meta).toContain('1 point');
-    expect(meta).toContain('by pg');
-    expect(meta).toContain('3 hours ago');
-    expect(meta).toContain('57 comments');
-    expect(element.querySelector('time')?.getAttribute('datetime')).toBe(publishedAt);
+    expect(element.querySelector('.story__meta')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('by pg');
+    expect(element.querySelectorAll('a').length).toBe(1);
   });
 
   it('emits the author when the author name is clicked', async () => {

@@ -230,9 +230,13 @@ leaves room for the developer's own rationale.
 - **Decision:**
   - **Style:** editorial/typographic. A serif display face for headlines and a neutral sans-serif
     for metadata, a restrained palette with one HN-orange-inspired accent, and generous line height.
-  - **Layout:** a dense list. Each row shows rank, title and domain, then a metadata line with
-    score, author, relative time and comments. Stories without a URL link to the HN discussion and
-    show a "Discussion" badge.
+  - **Layout:** a dense list. Each row shows rank, title and domain, then the author. Stories
+    without a URL link to the HN discussion and show a "Discussion" badge.
+    - *Amendment:* score, relative time and comment count were removed during review, because the
+      brief only requires title and link. Author stays because clicking it applies the author
+      filter. Domain stays because it shows where the link goes. The API still returns the other
+      fields.
+  - **No footer**, as the developer decided during review.
   - **Theming:** light and dark themes using CSS custom properties. The default follows
     `prefers-color-scheme`, a toggle overrides it, and the choice is saved in `localStorage`.
   - **Accessibility:** WCAG 2.1 AA.

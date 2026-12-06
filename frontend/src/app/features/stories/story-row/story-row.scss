@@ -64,9 +64,6 @@
   }
 
   &__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-3);
     margin: var(--space-1) 0 0;
     font-size: var(--text-sm);
     color: var(--color-muted);
@@ -81,14 +78,6 @@
     cursor: pointer;
     text-decoration: underline dotted;
     text-underline-offset: 3px;
-
-    &:hover {
-      color: var(--color-accent);
-    }
-  }
-
-  &__comments {
-    color: inherit;
 
     &:hover {
       color: var(--color-accent);

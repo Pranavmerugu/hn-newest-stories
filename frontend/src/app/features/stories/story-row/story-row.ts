@@ -1,7 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { Story } from '../../../core/models/story.model';
-import { PluralPipe } from '../../../shared/pipes/plural.pipe';
-import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
 
 /**
  * One story: headline linking to the article, or to the HN discussion (with a "Discussion" badge)
@@ -9,7 +7,6 @@ import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
  */
 @Component({
   selector: 'app-story-row',
-  imports: [PluralPipe, RelativeTimePipe],
   templateUrl: './story-row.html',
   styleUrl: './story-row.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

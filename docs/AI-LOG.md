@@ -500,3 +500,40 @@ There was no new prompt. The work continued under the instruction quoted in Entr
   - The production bundle is 70 kB gzipped initially, plus a 7.8 kB lazy chunk.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 11: Manual review of the running app, and trimming scope
+
+**Prompts (verbatim):**
+
+> I want to check the app on how it works before deployment
+
+> remove the footer
+>
+> [pasted from the brief:] Each story should include: The title / A link to the news article (note
+> that some stories may not include a hyperlink)
+>
+> are we overproviding details like comments author name points and site?
+
+> keep only author and domain drop others as they are not needed
+
+**AI suggestion (summary):**
+- Started both apps in the background and opened the browser, with a checklist of things to try.
+- Found and stopped a dev server it had left running on port 4200 during an earlier check, then
+  started a fresh one.
+- Removed the footer.
+- **On whether the app shows too much:**
+  - Agreed that the brief only needs title and link.
+  - Argued that author is *required* by the author filter (clicking the name is the filter) and
+    that domain supports "a link to the article". Points, time and comments were optional extras
+    from the developer's own rule 5.
+  - Recommended keeping everything. The developer chose to keep only author and domain.
+- **Implemented the developer's choice:**
+  - Removed points, time and comments from the UI and the frontend `Story` model.
+  - Deleted the now-unused relative-time and plural pipes and their tests, so no dead code is left.
+  - Kept the fields in the API, since an API describes the resource and not one screen, and
+    offered to trim the API as well.
+- **Results:** 81 frontend tests pass. ADR-011 was amended.
+
+**My decision:** Accepted / Modified / Rejected – reason:

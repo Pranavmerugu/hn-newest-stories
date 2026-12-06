@@ -1,4 +1,7 @@
-/** A story as returned by GET /api/stories (mirrors the backend StoryDto). */
+/**
+ * A story as displayed. The API returns more fields (score, comment count, publish time);
+ * only what the UI uses is declared here.
+ */
 export interface Story {
   id: number;
   title: string;
@@ -6,13 +9,9 @@ export interface Story {
   url: string | null;
   /** Host of `url` without "www."; null when there is no link. */
   domain: string | null;
-  /** Hacker News discussion page; always present. */
+  /** Hacker News discussion page; always present, used when there is no `url`. */
   hnUrl: string;
   author: string;
-  score: number;
-  commentCount: number;
-  /** ISO-8601 timestamp. */
-  publishedAt: string;
 }
 
 export interface PagedResult<T> {
