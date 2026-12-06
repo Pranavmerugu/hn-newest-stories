@@ -20,11 +20,12 @@ leaves room for the developer's own rationale.
 | 010 | Front-end state | Signals + URL-synced query params |
 | 011 | UI direction | Editorial/typographic, dense list, light/dark, WCAG 2.1 AA |
 | 012 | Test tooling | xUnit v3 + NSubstitute + AwesomeAssertions; Vitest; no E2E |
-| 013 | Deployment & CI | Azure Static Web Apps (Angular) + App Service (API), GitHub Actions, real deployment |
+| 013 | Deployment & CI | Azure Static Web Apps (Angular) + App Service (API), deployed manually; no CI/CD (amended) |
 | 014 | Search | Plain-word title search: every word must appear, whole or partial (author filter removed) |
 | 015 | Angular version | Angular 21 (LTS) |
 | 016 | Logging, error handling, configuration | Structured logs + OpenTelemetry, chained IExceptionHandlers, validated options, constants classes |
 | 017 | Hardening and code quality | Per-IP rate limit, security headers, HSTS; Angular error interceptor; ESLint + Prettier |
+| 018 | API style | Minimal APIs (endpoint groups) instead of MVC controllers |
 
 ---
 
@@ -299,7 +300,7 @@ leaves room for the developer's own rationale.
   - The developer dropped CI/CD because the brief doesn't ask for it.
   - A working build/lint/test workflow was removed, and automated deployment was never built.
   - Both apps are deployed **manually from the Azure CLI**: a zip deploy for the API, and an
-    upload of the built Angular files to Static Web Apps. The README lists the commands.
+    upload of the built Angular files to Static Web Apps with the SWA CLI.
   - Tests are run locally before each deploy.
   - Hosting choices: an App Service **F1 (Free)** plan on Linux, Static Web Apps Free, and
     Application Insights on. The developer chose East US, but the deployed regions differ:
@@ -452,6 +453,30 @@ leaves room for the developer's own rationale.
 - **Reason:** These close the gaps found in a standards review requested by the developer. Each
   one is covered by tests.
 - **Developer's direction:** asked for the gaps found in the review to be fixed.
+
+## ADR-018: Minimal APIs instead of MVC controllers
+
+- **Decision:** The HTTP surface uses minimal APIs. `StoriesEndpoints` maps one route group,
+  `MapGroup("/api/stories")`, with a `MapGet` that binds the query string through
+  `[AsParameters] GetStoriesRequest`, calls the injected query handler and returns `TypedResults`.
+  `/health` is a `MapHealthChecks` endpoint.
+- **Alternatives considered:** `[ApiController]` controllers with attribute routing.
+- **Reason:**
+  - **Size:** there are two routes. A controller class, base type and attribute routing add
+    ceremony without adding structure.
+  - **Current default:** Microsoft recommends minimal APIs for new HTTP APIs, and the newer
+    features ship there first.
+  - **Nothing missing that we need:** dependency injection into the handler, route groups,
+    endpoint filters, rate-limit and OpenAPI metadata, and .NET 10's built-in validation
+    (`AddValidation`, which rejects invalid query values with a 400 ProblemDetails) all work
+    without MVC.
+  - **Documented and tested:** `TypedResults` makes the response type part of the method
+    signature, so OpenAPI describes it without extra attributes. The endpoint holds no logic of
+    its own, so it is tested end to end through `WebApplicationFactory` integration tests.
+  - **Thin by design:** the endpoint only binds, dispatches and maps. Business rules stay in the
+    Application layer (ADR-007, ADR-008), so moving to controllers later would touch one file.
+- **When controllers would win:** a large API with many related actions per resource, heavy use of
+  MVC filters or model binders, or a team standard built around controllers.
 
 ---
 

@@ -344,6 +344,8 @@ The full reasoning, with the alternatives considered, is in
   circuit breaker → per-attempt timeout.
 - **Clean Architecture** with hand-written query handlers (no MediatR). The boundaries are enforced
   by the compiler.
+- **Minimal APIs, not controllers:** two routes don't need controller ceremony, and route groups,
+  .NET 10 validation, rate limiting and OpenAPI all work without MVC (ADR-018).
 - **Errors:** a chain of `IExceptionHandler`s producing ProblemDetails with trace ids. Exception
   details never reach clients.
 - **Security:**
@@ -377,7 +379,7 @@ doesn't ask for one. Details are in [ADR-013](docs/ARCHITECTURE.md).
 
 | Symptom | Fix |
 |---|---|
-| `'dotnet'`, `'node'` or `'npm' is not recognized` (Windows) | Open a **new** terminal (or restart VS Code) after installing; installers only update the PATH for new terminals. If it still fails, add `C:\Program Files\dotnet\` and `C:\Program Files\nodejs\` to your user PATH: press **Win + R**, type `sysdm.cpl`, then **Advanced → Environment Variables → Path → Edit**. Open a new terminal afterwards. |
+| `'dotnet'`, `'node'` or `'npm' is not recognized` (Windows) | Open a **new** terminal (or restart VS Code) after installing; installers only update the PATH for new terminals. If it still fails, add the .NET and Node.js install folders to your user PATH: press **Win + R**, type `sysdm.cpl`, then **Advanced → Environment Variables → Path → Edit**. Open a new terminal afterwards. |
 | `The framework 'Microsoft.AspNetCore.App', version '10.0.x' was not found` | Install the .NET 10 runtime (or SDK): see Prerequisites. |
 | `A compatible .NET SDK was not found` / `global.json` errors | Install a .NET 10 SDK (10.0.100 or newer). |
 | `Address already in use` on 5080 or 4200 | Stop whatever is using the port, or run `npm start -- --port 4300`. The API's port is in `backend/src/HackerNews.Api/Properties/launchSettings.json`; if you change it, update `frontend/proxy.conf.json` too. |
@@ -394,7 +396,7 @@ doesn't ask for one. Details are in [ADR-013](docs/ARCHITECTURE.md).
 
 This project was built with an AI coding assistant (Claude Code) acting as a pair programmer. I set
 the direction, made the decisions and reviewed the work. Every prompt I gave is recorded **word
-for word** in [docs/AI-LOG.md](docs/AI-LOG.md) (18 entries). Each entry has a summary of what the
+for word** in [docs/AI-LOG.md](docs/AI-LOG.md) (23 entries). Each entry has a summary of what the
 AI suggested and a **"My decision: Accepted / Modified / Rejected"** field that I fill in myself.
 
 ### How the work was structured
@@ -406,6 +408,72 @@ AI suggested and a **"My decision: Accepted / Modified / Rejected"** field that 
    changes.
 3. **Phase 2, small increments.** Each increment was built and tested before moving on. The rule
    was never to move on while tests were failing.
+
+### Key prompts
+
+Quoted exactly as typed; the full list is in the log.
+
+**Planning**
+- "Don't jump in and start developing give me plan" (Entry 1)
+- "PHASE 0 – Before writing any code, interview me. Ask 8–12 architecture questions ONE GROUP AT A
+  TIME and wait for my answers." (Entry 2, excerpt)
+- "use v21 because I want strict LTS" (Entry 5)
+- "or else complete development and testing once done we will talk about github and azure"
+  (Entry 7)
+
+**Coding**
+- "use proper logging and exception handling and configuration mechanism to industry standards"
+  (Entry 8)
+- "don't hardcode the values use constants file or struct file and refer it" (Entry 8)
+- "keep only author and domain drop others as they are not needed" (Entry 11)
+- "I don't think we need author filter as there are no repetitive authors but search should search
+  for exact titles and also for wildcards" (Entry 12)
+- "should give the per page option at the top beside showing 1-20" (Entry 16)
+
+**Debugging and performance**
+- "do you have github credentials or repo or should I give it I have turned off smart app control"
+  (Entry 6)
+- "did you implement pagination or not" and "for A can the interviewer run in their local easily"
+  (Entry 9)
+- "is the search happening from front-end or is it happening from all 500 stories" (Entry 13)
+
+**Testing and quality**
+- "After each increment, run the build and tests and show me the results. Do not move on while
+  tests are failing." (Entry 2, excerpt)
+- "Did our app have following things 1)Solid principles 2)Design patterns as per need …" followed
+  by "yes fix them" (Entry 15)
+- "yes write the detailed readme and steps to run locally should work perfectly in the first run
+  along with tests" (Entry 19)
+
+### Accepted, modified and rejected
+
+**Accepted** (taken as the AI proposed):
+- Server-side search and paging, HybridCache with split lifetimes, bounded parallel fetching with
+  partial results, the paged response with ProblemDetails, .NET 10, signals with URL state, the
+  editorial dense-list UI and the test stack (Entry 3).
+- Parallelism 25 plus a startup cache warm-up, chosen from four measured options (Entry 9).
+- The fixes for the four gaps found in the standards review (Entry 15).
+- Keeping the story title as the link instead of adding a separate button (Entry 13).
+
+**Modified** (kept the idea, changed the result):
+- The three-project backend from the first plan became four Clean Architecture layers
+  (Entries 1 and 3).
+- The plan was approved with changes: Angular 21 LTS instead of 22, and a find/filter split for
+  search (Entry 5). The author filter was later removed and search became plain-word matching
+  (Entry 12).
+- Story metadata: the AI recommended keeping points, time, author and comments. I kept the domain
+  only (Entries 11 and 12).
+- Five screenshots cut to two, and the README's deployment section cut to three lines
+  (Entries 21 and 22).
+
+**Rejected:** the table below lists where I overrode the AI's recommendation. Two further times
+the AI's own suggestion was dropped because the evidence showed it was wrong:
+- A `UseAppHost=false` workaround for Smart App Control. The Code Integrity log showed that DLLs
+  were blocked too, so it was reverted (Entry 6).
+- Two guesses at a fake-timer fix for a failing debounce test. A run with real timers proved the
+  component was correct and the test was the problem (Entry 10).
+
+My own verdict on each exchange is in the "My decision" field of each AI-LOG entry.
 
 ### Where I chose differently from the AI's recommendation
 

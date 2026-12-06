@@ -6,6 +6,7 @@ How this log works:
 - Each entry records the prompt **verbatim**, followed by a summary of what the AI suggested.
 - The **"My decision"** line is for the developer to fill in. The AI never fills it in.
 - For multiple-choice interview answers, the selected option labels are recorded exactly as chosen.
+- `[…]` marks text left out of a quoted prompt; `[redacted from log]` marks personal details.
 
 ---
 
@@ -122,8 +123,7 @@ How this log works:
 **Prompt (verbatim):**
 
 > You are my pair-programming partner for a take-home coding challenge. Build an
-> original, end-to-end solution from scratch. Do NOT copy from any existing
-> repository. I must be able to explain every line, so explain non-obvious
+> original, end-to-end solution from scratch. […] I must be able to explain every line, so explain non-obvious
 > decisions as you go.
 >
 > ## Challenge
@@ -620,7 +620,7 @@ Answer to the AI's clarifying question (search scope):
 - Confirmed that `MaxStories` can be set in `appsettings.json`, as the environment variable
   `HackerNews__MaxStories`, in App Service app settings, or on the command line. It is validated
   at startup (1–500).
-- Explained that the repo is local only (the local project folder) until the GitHub step,
+- Explained that the repo is local only until the GitHub step,
   and that the developer will run `gh auth login` themselves.
 
 **My decision:** Accepted / Modified / Rejected – reason:
