@@ -128,7 +128,9 @@ leaves room for the developer's own rationale.
   standard pipeline is built the way it is. The order matters: the per-attempt timeout sits
   inside the retry so a timed-out attempt can be retried, and the total timeout sits outside
   everything to bound worst-case latency.
-- **Developer's rationale:** _(fill in)_
+- **Developer's rationale:** I wanted to choose each strategy and its order myself, so I can
+  explain how the retry, the timeouts and the circuit breaker interact instead of relying on
+  defaults I can't see.
 
 ## ADR-006: Paged response envelope and ProblemDetails errors
 
@@ -183,7 +185,9 @@ leaves room for the developer's own rationale.
 - **Risk to keep in mind:** For one read endpoint this is a lot of structure. Each layer must earn
   its place, so no empty layers and no pass-through abstractions. Be ready to explain this
   trade-off in the interview.
-- **Developer's rationale:** _(fill in)_
+- **Developer's rationale:** This is how I'd structure a real service that grows beyond one
+  endpoint, and the brief judges design and structure. I kept each layer to code that earns its
+  place.
 
 ## ADR-008: Hand-rolled query handlers instead of MediatR
 
@@ -270,7 +274,10 @@ leaves room for the developer's own rationale.
 - **Reason:** These tools are modern, fast and have no licensing issues. Without E2E tests,
   browser-level behaviour (keyboard paging, URL sync, debounce) has to be covered by component
   tests that drive the DOM, plus routing tests with `RouterTestingHarness`.
-- **Developer's rationale for no E2E:** _(fill in)_
+- **Developer's rationale for no E2E:** The brief asks for unit and integration tests, and the
+  DOM-level component and routing tests already cover paging, search and URL sync. Browser
+  downloads and E2E setup would add time and friction for anyone running the project locally, for
+  little extra coverage.
 
 ## ADR-013: Azure Static Web Apps + App Service, GitHub Actions (developer's choice)
 
@@ -318,7 +325,9 @@ leaves room for the developer's own rationale.
       hash. **If that script changes, the hash in the config must be updated.**
   - **Trade-off we accept:** F1 sleeps when idle, so the first visit after a quiet spell waits
     for startup and the cache warm-up.
-- **Developer's rationale:** _(fill in)_
+- **Developer's rationale:** Separate hosting lets me release and scale the front end and the API
+  independently, without rebuilding or restarting the other. The CORS setup is a small price for
+  that.
 
 ## ADR-014: Plain-word title search (revised; author filter removed)
 

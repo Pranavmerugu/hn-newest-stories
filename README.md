@@ -397,7 +397,8 @@ doesn't ask for one. Details are in [ADR-013](docs/ARCHITECTURE.md).
 This project was built with an AI coding assistant (Claude Code) acting as a pair programmer. I set
 the direction, made the decisions and reviewed the work. Every prompt I gave is recorded **word
 for word** in [docs/AI-LOG.md](docs/AI-LOG.md) (23 entries). Each entry has a summary of what the
-AI suggested and a **"My decision: Accepted / Modified / Rejected"** field that I fill in myself.
+AI suggested and a **"My decision: Accepted / Modified / Rejected"** verdict, which the AI drafted
+at my request from the choices recorded in that entry.
 
 ### How the work was structured
 

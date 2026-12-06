@@ -4,7 +4,8 @@ AI assistant: Claude Code (Claude Opus 5.5, model id `claude-opus-5-5`) in VS Co
 
 How this log works:
 - Each entry records the prompt **verbatim**, followed by a summary of what the AI suggested.
-- The **"My decision"** line is for the developer to fill in. The AI never fills it in.
+- The **"My decision"** line records the developer's verdict. At the developer's request, the AI
+  drafted these from the choices recorded in each entry.
 - For multiple-choice interview answers, the selected option labels are recorded exactly as chosen.
 - `[…]` marks text left out of a quoted prompt; `[redacted from log]` marks personal details.
 
@@ -114,7 +115,7 @@ How this log works:
   - Searching only the current page in the client.
 - Asked about versions, UI library, story cap and project location.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Modified – reason: I liked the overall approach (server-side search and paging over a cached snapshot, split cache lifetimes, bounded parallel fetching), but before any code I asked to be interviewed on each decision, and I later chose four Clean Architecture layers instead of the proposed three projects.
 
 ---
 
@@ -201,7 +202,7 @@ How this log works:
   - MediatR v13+ needs a commercial license.
   - FluentAssertions v8+ needs a commercial license. AwesomeAssertions is the Apache-2.0 fork.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: the interview format worked as I asked, and I took the licensing warnings, so the project avoids MediatR and uses AwesomeAssertions instead of FluentAssertions v8.
 
 ---
 
@@ -241,7 +242,7 @@ How this log works:
   - **Static Web Apps + App Service:** needs a CORS policy, or SWA's linked backend.
 - Left a "Developer's rationale: _(fill in)_" placeholder on those ADRs.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Modified – reason: I took 11 of the 16 recommendations and overrode 5 (custom Polly pipeline, full Clean Architecture, hand-rolled handlers, no E2E, Static Web Apps + App Service). My reasons are in the ADRs.
 
 ---
 
@@ -270,7 +271,7 @@ How this log works:
   - Page sizes.
   - No Azure provisioning unless asked.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Modified – reason: I approved the plan with changes: Angular 21 for strict LTS instead of 22, a find/filter split for search, and a full Azure deployment.
 
 ---
 
@@ -298,7 +299,7 @@ How this log works:
   page sizes.
 - Started Phase 2.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: the AI turned my find/filter direction into ADR-014 and the test cases I expected. I later replaced the author filter (Entry 12).
 
 ---
 
@@ -330,7 +331,7 @@ How this log works:
 - Explained that the AI has no GitHub or Azure credentials, and that the developer must sign in
   to the GitHub CLI and Azure CLI themselves.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Modified – reason: I accepted increments 1 and 2, but the AI's first Smart App Control workaround (UseAppHost=false) was wrong, as the event log showed. I chose to turn Smart App Control off instead.
 
 ---
 
@@ -360,7 +361,7 @@ will be published.)
 - Postponed GitHub and Azure until development and testing are done.
 - Committed only increments that had passed their tests.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: it stopped before using the machine's global git identity, used only my repo-local identity, and waited for GitHub and Azure until development and testing were done.
 
 ---
 
@@ -414,7 +415,7 @@ will be published.)
   - A live smoke test against Hacker News found a **7.5 s cold first request**. The AI raised this
     as a finding instead of quietly changing the design.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: logging, error handling, configuration and constants now follow the standards I asked for, documentation stays short, and the slow cold start was raised as a finding instead of being hidden.
 
 ---
 
@@ -450,7 +451,7 @@ will be published.)
 - **Live result:** the first user request dropped from 7.8 s to **102 ms**, and the warm-up took
   3.7 s in the background.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: I chose option A (parallelism 25 plus a startup warm-up) from the four measured options. It needs nothing extra to run locally, and the first request dropped from 7.8 s to about 100 ms.
 
 ---
 
@@ -499,7 +500,7 @@ There was no new prompt. The work continued under the instruction quoted in Entr
   - 91 frontend tests and 129 backend tests pass.
   - The production bundle is 70 kB gzipped initially, plus a 7.8 kB lazy chunk.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: the front end follows the agreed design. The failing tests were traced to their real causes instead of being patched over.
 
 ---
 
@@ -536,7 +537,7 @@ There was no new prompt. The work continued under the instruction quoted in Entr
     offered to trim the API as well.
 - **Results:** 81 frontend tests pass. ADR-011 was amended.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Modified – reason: the AI recommended keeping all the story details, but the brief only needs title and link, so I kept only author and domain and dropped points, time and comments.
 
 ---
 
@@ -573,7 +574,7 @@ Answers to the AI's clarifying questions:
 - Rewrote ADR-014 (the original is kept as "superseded"), and updated ADR-006, ADR-011 and PLAN.md.
 - **Results:** 137 backend tests and 75 frontend tests pass, and the production build succeeds.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: after the clarifying questions, plain-word search matches how users actually type, and removing the author filter everywhere left no dead code.
 
 ---
 
@@ -604,7 +605,7 @@ Answer to the AI's clarifying question (search scope):
   offered "keep 200" and an Algolia hybrid as options.
 - The developer chose to keep 200. No code changed.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Modified – reason: I accepted keeping the title as the link, but rejected raising the limit to 500 stories and kept 200 to keep the cold load fast.
 
 ---
 
@@ -623,7 +624,7 @@ Answer to the AI's clarifying question (search scope):
 - Explained that the repo is local only until the GitHub step,
   and that the developer will run `gh auth login` themselves.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: confirmed MaxStories is configurable and validated at startup.
 
 ---
 
@@ -674,7 +675,7 @@ Answer to the AI's clarifying question (search scope):
 - **Results:** 146 backend tests (9 new) and 82 frontend tests (7 new) pass. Lint, the Prettier
   check and the production build are clean.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: the review was checked against the code, and all four gaps (rate limiting, security headers and HSTS, HTTP interceptor, ESLint) were fixed with tests.
 
 ---
 
@@ -692,7 +693,7 @@ Answer to the AI's clarifying question (search scope):
 - The bottom bar now holds only page navigation and is hidden when there is a single page.
 - **Results:** 83 frontend tests pass. Lint, the Prettier check and the build are clean.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: the page-size picker sits where I asked, next to the result summary.
 
 ---
 
@@ -733,7 +734,7 @@ Answers to the AI's clarifying questions:
   since it was already passing. The developer chose to remove it entirely, so deployment will be
   done manually with the Azure CLI. ADR-013 was amended.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Rejected – reason: the AI recommended keeping the passing build and test workflow, but CI/CD isn't required by the brief, so I removed it and deploy manually. I also chose F1 Free over B1 to avoid cost.
 
 ---
 
@@ -768,7 +769,7 @@ Answers to the AI's clarifying questions:
   - A headless Edge browser rendered 20 stories under the CSP, the theme script ran, and a shared
     search link worked.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: the deployment works. Moving to West US 3 and East US 2 was forced by quota and plan availability, and the live site was verified.
 
 ---
 
@@ -800,7 +801,7 @@ Answers to the AI's clarifying questions:
   - One leftover dev server from earlier work was holding port 4200; it was stopped. That's an
     environment issue, not a README issue.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: the README was verified from a fresh clone, and the four first-run problems it found were fixed.
 
 ---
 
@@ -818,7 +819,7 @@ Answers to the AI's clarifying questions:
   a different global version won't interfere.
 - Added an optional editor line.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: download links were added. Angular needs no separate download because npm ci installs the project's own CLI.
 ---
 
 ## Entry 21: Shorter deployment section in the README
@@ -833,7 +834,7 @@ Answers to the AI's clarifying questions:
 - Removed the resource table, the redeploy commands and the production notes from the README.
   The details stay in ADR-013 in ARCHITECTURE.md.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: the deployment section is now three lines, with the details in ADR-013.
 ---
 
 ## Entry 22: Screenshots of the live site
@@ -858,7 +859,7 @@ Answers to the AI's clarifying questions:
 - **Follow-up prompt (verbatim):** "don't put too many 1 or 2 are enough". Cut it to two: the main
   page, and the "ask hn" search showing the Discussion badge. The other three images were deleted.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Modified – reason: the AI captured five screenshots. I cut them to two (the main page and the Discussion badge).
 ---
 
 ## Entry 23: Removing unnecessary files
@@ -880,4 +881,4 @@ Answers to the AI's clarifying questions:
   - `git status` stays clean after install, test and build, so the ignore rules still work.
   - Both apps start, and a browser rendered search results through the dev proxy.
 
-**My decision:** Accepted / Modified / Rejected – reason:
+**My decision:** Accepted – reason: unused template files were removed, and a fresh clone still builds, tests and runs.
