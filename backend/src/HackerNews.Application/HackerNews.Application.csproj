@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\HackerNews.Domain\HackerNews.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Only the abstractions, so AddApplication() can register handlers. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="HackerNews.Application.Tests" />
+  </ItemGroup>
+</Project>

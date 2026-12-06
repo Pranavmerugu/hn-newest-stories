@@ -1,0 +1,15 @@
+<Project>
+  <!-- Shared by every project under backend/. Test projects add more in tests/Directory.Build.props. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <!-- Lets the IDE0005 'unnecessary using' rule run during build. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- ...without forcing XML doc comments on every public member. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+</Project>

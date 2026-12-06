@@ -1,0 +1,333 @@
+# AI Collaboration Log
+
+AI assistant: Claude Code (Claude Opus 5.5, model id `claude-opus-5-5`) in VS Code.
+
+How this log works:
+- Each entry records the prompt **verbatim**, followed by a summary of what the AI suggested.
+- The **"My decision"** line is for the developer to fill in. The AI never fills it in.
+- For multiple-choice interview answers, the selected option labels are recorded exactly as chosen.
+
+---
+
+## Entry 1: Challenge brief and request for a plan
+
+**Prompt (verbatim):**
+
+> Challenge Overview
+> Using the Hacker News API, create a solution that allows users to view the newest stories from the feed.
+>
+> Your solution should include an Angular front-end application that communicates with a C# .NET Core RESTful API.
+>
+> Hacker News API:
+> https://github.com/HackerNews/API
+>
+> Front-End Requirements (Angular)
+> Your front-end UI should include:
+>
+> A list displaying the newest stories
+>
+> Each story should include:
+>
+> The title
+>
+> A link to the news article (note that some stories may not include a hyperlink)
+>
+> A search feature that allows users to filter or find stories
+>
+> A paging mechanism (displaying 200 stories on a single page is a bit much!)
+>
+> Automated tests for your code
+>
+> Back-End Requirements (C# .NET Core API)
+> Your back-end API should include:
+>
+> Use of dependency injection (since it's built in, we encourage you to leverage it)
+>
+> Caching of the newest stories
+>
+> Automated tests for your code
+>
+> While an Angular-only solution could work for this scenario, we specifically want to see your C# and .NET Core experience in action.
+>
+> Evaluation Criteria
+> Your submission will be evaluated based on:
+>
+> Elegance and structure of the design
+>
+> Clarity and readability of the code
+>
+> Effective use of automated testing (unit and integration)
+>
+> Demonstrated understanding of:
+>
+> ASP.NET Core
+>
+> Angular
+>
+> C#
+>
+> TypeScript
+>
+> Dependency injection
+>
+> Effectiveness in partnering with AI tools
+>
+> Ability to validate and reason about AI-generated output
+>
+> README Requirement (Mandatory)
+> You must include a README.md file in your repository that outlines:
+>
+> Key prompts used during planning, coding, and debugging
+>
+> How AI suggestions were:
+>
+> Accepted
+>
+> Modified
+>
+> Rejected
+>
+> Planning & Design
+> Breaking down the problem and clarifying requirements
+>
+> Designing front-end and back-end architecture
+>
+> Don't jump in and start developing give me plan
+
+**AI suggestion (summary):**
+- Noted that the HN API has no batch endpoint: `newstories.json` returns up to 500 IDs and each
+  item needs its own call. That cost is the main reason the backend needs caching.
+- Proposed doing search and paging on the server, over a cached list of about 200 stories.
+- Proposed caching the ID list for a short time and each item for longer.
+- Proposed fetching item details with bounded parallelism, using a typed HttpClient with a
+  resilience handler.
+- Proposed a 3-project backend: Api / Core / Infrastructure.
+- Proposed an Angular page made of a stories-page container plus presentational list, item,
+  search-box and paginator components.
+- Proposed xUnit unit tests, `WebApplicationFactory` integration tests, and `HttpTestingController`
+  for Angular.
+- Listed design-time suggestions the AI itself would reject or modify:
+  - Fetching items one at a time.
+  - Unbounded `Task.WhenAll` over all IDs.
+  - Caching each page separately.
+  - Searching only the current page in the client.
+- Asked about versions, UI library, story cap and project location.
+
+**My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 2: Working rules and Phase 0 kickoff
+
+**Prompt (verbatim):**
+
+> You are my pair-programming partner for a take-home coding challenge. Build an
+> original, end-to-end solution from scratch. Do NOT copy from any existing
+> repository. I must be able to explain every line, so explain non-obvious
+> decisions as you go.
+>
+> ## Challenge
+> Using the Hacker News API (https://github.com/HackerNews/API), build an app
+> that shows the newest stories.
+> - Front end: Angular (latest LTS, standalone components, signals where sensible)
+> - Back end: C# ASP.NET Core Web API (.NET 8 or later)
+>
+> ### Front-end requirements
+> - List of newest stories, each showing the title and a link to the article
+>   (some stories have no URL; handle that gracefully, e.g. link to the HN
+>   discussion page and show a visual indicator)
+> - Search/filter feature
+> - Paging (configurable page size, not all 200 at once)
+> - Automated tests (components + services)
+>
+> ### Back-end requirements
+> - Built-in dependency injection throughout
+> - Caching of newest stories (explain cache strategy, expiry, and how
+>   concurrent requests are handled)
+> - Automated tests: unit tests AND integration tests (WebApplicationFactory)
+>
+> ## Working rules
+> 1. PHASE 0 – Before writing any code, interview me. Ask 8–12 architecture
+>    questions ONE GROUP AT A TIME and wait for my answers. Cover at least:
+>    - Where paging/search happens (server vs client) and why
+>    - Cache: IMemoryCache vs HybridCache vs distributed; TTL; stampede protection
+>    - Fetching ~200 item details: parallelism limit, timeouts, partial failures
+>    - Resilience (Polly / Microsoft.Extensions.Http.Resilience) yes/no
+>    - API shape: endpoints, DTOs, paging response contract, error format (ProblemDetails)
+>    - Project layout (Api / Application / Infrastructure / Tests) vs single project
+>    - Angular state approach (signals vs RxJS store), routing, URL-synced search/page
+>    - UI direction: visual style, layout (cards vs dense list), dark mode,
+>      accessibility target (WCAG AA), responsive breakpoints
+>    - Test tooling: xUnit/NUnit, Moq/NSubstitute, FluentAssertions;
+>      Jest vs Karma/Jasmine; Playwright for E2E or not
+>    - Deployment: Azure App Service (one app or two), CI via GitHub Actions
+>    After I answer, write the decisions to docs/ARCHITECTURE.md as ADR-style
+>    entries (Decision / Alternatives considered / Reason).
+>
+> 2. PHASE 1 – Propose a plan: folder structure, endpoints, components, and a
+>    test plan listing edge cases (missing URL, deleted/dead items, null titles,
+>    empty search results, last partial page, out-of-range page numbers, HN API
+>    timeout, cache expiry). Wait for my approval.
+>
+> 3. PHASE 2 – Implement in small, reviewable increments: back end first with
+>    tests, then front end with tests. After each increment, run the build and
+>    tests and show me the results. Do not move on while tests are failing.
+>
+> 4. PROMPT LOG – Maintain docs/AI-LOG.md throughout. For each significant
+>    exchange, record: the prompt I gave (verbatim), a summary of what you
+>    suggested, and leave a field "My decision: Accepted / Modified / Rejected
+>    – reason:" for ME to fill in. Never fill in my decision or invent prompts.
+>
+> 5. UI – Give it a distinctive, polished design based on my Phase 0 answers:
+>    a clear typographic hierarchy, story metadata (score, author, relative
+>    time, comment count), skeleton loading states, empty and error states,
+>    keyboard-accessible paging, and debounced search.
+>
+> 6. FINISH – Generate README.md with: overview, architecture diagram (Mermaid),
+>    how to run locally (both apps), how to run tests, deployment notes, and a
+>    "Working with AI" section built from docs/AI-LOG.md and my recorded
+>    decisions. Then list anything I should review or understand before an
+>    interview walkthrough.
+>
+> Start with Phase 0 now.
+
+**AI suggestion (summary):**
+- Checked the environment:
+  - .NET SDK 11.0.100 is installed.
+  - Node, npm, the Angular CLI and git are not installed.
+- Ran a 4-group interview with 12 questions, each with a recommended option and trade-offs,
+  plus one follow-up about MediatR licensing.
+- Raised licensing concerns the developer should know about:
+  - MediatR v13+ needs a commercial license.
+  - FluentAssertions v8+ needs a commercial license. AwesomeAssertions is the Apache-2.0 fork.
+
+**My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 3: Phase 0 interview answers
+
+**Answers given (verbatim option labels selected):**
+
+| Question | AI recommendation | Developer's answer |
+|----------|-------------------|--------------------|
+| Where should search/paging happen? | Server-side | Server-side (Recommended) |
+| Cache technology & stampede handling | HybridCache | HybridCache (Recommended) |
+| Cache expiry strategy | Split TTL | Split TTL (Recommended) |
+| Fetching ~200 item details | Bounded + partial | Bounded + partial (Recommended) |
+| HTTP resilience | Standard handler | **Custom Polly pipeline** |
+| API contract | Paged + ProblemDetails | Paged + ProblemDetails (Recommended) |
+| Solution layout | Api / Core / Infra | **Full Clean Architecture** |
+| .NET target | net10.0 LTS | net10.0 LTS (Recommended) |
+| Use-case dispatch (follow-up) | Plain app services | **Hand-rolled handlers** |
+| Angular state | Signals + URL sync | Signals + URL sync (Recommended) |
+| Visual style | Editorial / typographic | Editorial / typographic (Recommended) |
+| Story layout | Dense list | Dense list (Recommended) |
+| .NET test stack | xUnit + NSubstitute + AwesomeAssertions | xUnit+NSubstitute+Awesome (Rec.) |
+| Angular test runner | Vitest | Vitest (Recommended) |
+| E2E tests | Playwright, mocked API | **No E2E** |
+| Deployment & CI | One App Service + GH Actions | **Static Web Apps + App Service** |
+
+**AI suggestion (summary):**
+- Recorded every decision as ADR-001 to ADR-013 in `docs/ARCHITECTURE.md`.
+- For the five answers that differ from the AI's recommendation, the AI wrote down the
+  consequences:
+  - **Custom Polly:** strategies are listed outermost first: total timeout, retry, circuit
+    breaker, per-attempt timeout.
+  - **Clean Architecture:** risk of over-engineering for one endpoint, so no empty or
+    pass-through layers.
+  - **Hand-rolled handlers:** no reflection-based dispatch.
+  - **No E2E:** browser behaviour has to be covered by DOM-level component and routing tests.
+  - **Static Web Apps + App Service:** needs a CORS policy, or SWA's linked backend.
+- Left a "Developer's rationale: _(fill in)_" placeholder on those ADRs.
+
+**My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 4: Install prerequisites and start Phase 1
+
+**Prompt (verbatim):**
+
+> can you install those and start the next phase
+
+**AI suggestion (summary):**
+- Installed the .NET and ASP.NET Core 10 runtimes, Node.js LTS and git via `winget`.
+- Checked the Angular CLI versions: 22.3.0 is the latest stable, 21.2.x is LTS, and both support
+  Node 26.
+- Wrote `docs/PLAN.md`:
+  - Repository layout and a per-layer design (Domain / Application / Infrastructure / Api).
+  - The caching decorator, kept transient so it doesn't capture a typed `HttpClient` in a
+    singleton.
+  - .NET 10 built-in minimal-API validation.
+  - The Angular component tree and state flow.
+  - An edge-case test matrix mapped to layers, and 11 Phase 2 increments.
+- Asked the developer to confirm six open points:
+  - Angular 22 vs 21 LTS.
+  - Which fields search covers.
+  - Where validation lives.
+  - Fonts.
+  - Page sizes.
+  - No Azure provisioning unless asked.
+
+**My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 5: Plan feedback (Angular 21, find vs filter, full deployment)
+
+**Prompt (verbatim):**
+
+> use v21 because I want strict LTS
+> see they have asked for search feature which allows filter or find so for finding we will use title and for filtering we will use author
+> I'll give azure details which are needed so do full deployment
+
+**AI suggestion (summary):**
+- Recorded Angular 21 LTS as ADR-015.
+- Turned the find/filter direction into ADR-014:
+  - Find: `search` does a case-insensitive *contains* match on the title, debounced.
+  - Filter: `author` does a case-insensitive *exact* match. It can be set by clicking an author on
+    a row, through an Author field with `<datalist>` suggestions from a new
+    `GET /api/stories/authors` endpoint, or via the URL. The active filter shows as a removable
+    chip.
+  - Find and filter combine with AND, and both are kept in the URL.
+- Added test cases for the split, e.g. an author name typed into the find box must *not* match.
+- Expanded increment 10 into real Azure provisioning plus GitHub OIDC deployment, and listed the
+  Azure/GitHub details needed.
+- Took the defaults for the points the developer didn't mention: validation location, fonts and
+  page sizes.
+- Started Phase 2.
+
+**My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 6: Phase 2 increments 1–2 and the Smart App Control blocker
+
+**Prompts (verbatim):**
+
+> do you have github credentials or repo or should I give it I have turned off smart app control
+
+(The developer also chose "Turn off Smart App Control" from the multiple-choice options.)
+
+**AI suggestion (summary):**
+- **Increment 1 (scaffold):**
+  - Created the git repo, `.editorconfig`, central package management and `HackerNews.slnx`
+    (4 source projects, 4 test projects).
+  - The first `dotnet sln add` call silently produced an empty solution, so the AI wrote the
+    `.slnx` by hand.
+  - xUnit v3 (4.x) failed with "VSTest target is no longer supported". The fix was to opt in to
+    Microsoft.Testing.Platform in `global.json` and drop `Microsoft.NET.Test.Sdk`,
+    `xunit.runner.visualstudio` and coverlet in favour of `Microsoft.Testing.Extensions.CodeCoverage`.
+- **Smart App Control:**
+  - It blocked the locally built test executables. The AI's first workaround (`UseAppHost=false`)
+    was wrong: the Code Integrity event log showed SAC also blocking the unsigned *DLLs*.
+  - The AI reverted the workaround and offered three options: turn SAC off, WSL2, or Codespaces.
+- **Increment 2 (Domain):**
+  - `Story` with `TryCreate`: invariants, trimming, clamping negative counts to zero, a safe
+    http(s)-only URL parser, `Domain` and `DiscussionUrl`.
+  - 26 unit tests, all passing once SAC was off.
+- Explained that the AI has no GitHub or Azure credentials, and that the developer must sign in
+  to the GitHub CLI and Azure CLI themselves.
+
+**My decision:** Accepted / Modified / Rejected – reason:

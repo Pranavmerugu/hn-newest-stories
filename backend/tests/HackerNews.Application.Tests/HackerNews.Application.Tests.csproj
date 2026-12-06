@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\HackerNews.Application\HackerNews.Application.csproj" />
+  </ItemGroup>
+</Project>
