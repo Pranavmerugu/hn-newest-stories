@@ -19,6 +19,7 @@ import {
   UI_TIMING,
 } from '../../../core/constants/app.constants';
 import { PagedResult, Story, StoryQuery } from '../../../core/models/story.model';
+import { PageSizeSelect } from '../page-size-select/page-size-select';
 import { Paginator } from '../paginator/paginator';
 import { SearchBox } from '../search-box/search-box';
 import { EmptyState } from '../status-panels/empty-state';
@@ -42,7 +43,7 @@ const sameQuery = (a: StoryQuery, b: StoryQuery) =>
  */
 @Component({
   selector: 'app-stories-page',
-  imports: [EmptyState, ErrorState, Paginator, SearchBox, StoryList, StorySkeleton],
+  imports: [EmptyState, ErrorState, PageSizeSelect, Paginator, SearchBox, StoryList, StorySkeleton],
   templateUrl: './stories-page.html',
   styleUrl: './stories-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

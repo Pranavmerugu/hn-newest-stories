@@ -136,7 +136,9 @@ describe('StoriesPage', () => {
     await open('/?page=2');
     await respond(storiesRequest(), aPage([aStory()], { page: 2, totalCount: 60 }));
 
-    const select = element().querySelector('select')!;
+    // The picker sits in the results header, beside the "Showing x–y" summary.
+    const select = element().querySelector<HTMLSelectElement>('.results-header select')!;
+    expect(select.value).toBe('20');
     select.value = '50';
     select.dispatchEvent(new Event('change'));
     await harness.fixture.whenStable();

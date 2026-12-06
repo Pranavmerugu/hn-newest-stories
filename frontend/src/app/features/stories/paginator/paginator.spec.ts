@@ -5,18 +5,13 @@ describe('Paginator', () => {
   let fixture: ComponentFixture<Paginator>;
   let element: HTMLElement;
   let pageChanges: number[];
-  let sizeChanges: number[];
 
-  async function render(page: number, totalPages: number, pageSize = 20) {
+  async function render(page: number, totalPages: number) {
     fixture = TestBed.createComponent(Paginator);
     fixture.componentRef.setInput('page', page);
     fixture.componentRef.setInput('totalPages', totalPages);
-    fixture.componentRef.setInput('pageSize', pageSize);
-    fixture.componentRef.setInput('pageSizeOptions', [10, 20, 50]);
     pageChanges = [];
-    sizeChanges = [];
     fixture.componentInstance.pageChange.subscribe((p) => pageChanges.push(p));
-    fixture.componentInstance.pageSizeChange.subscribe((s) => sizeChanges.push(s));
     await fixture.whenStable();
     element = fixture.nativeElement;
   }
@@ -81,21 +76,10 @@ describe('Paginator', () => {
     gaps.forEach((g) => expect(g.getAttribute('aria-hidden')).toBe('true'));
   });
 
-  it('hides page navigation for a single page but keeps the page-size picker', async () => {
+  it('renders nothing when there is only one page', async () => {
     await render(1, 1);
 
     expect(element.querySelector('nav')).toBeNull();
-    expect(element.querySelector('select')).not.toBeNull();
-  });
-
-  it('emits the chosen page size', async () => {
-    await render(1, 3);
-    const select = element.querySelector('select')!;
-
-    expect(select.value).toBe('20');
-    select.value = '50';
-    select.dispatchEvent(new Event('change'));
-
-    expect(sizeChanges).toEqual([50]);
+    expect(element.querySelector('.paginator')).toBeNull();
   });
 });

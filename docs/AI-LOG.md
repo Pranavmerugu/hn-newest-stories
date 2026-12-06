@@ -675,3 +675,21 @@ Answer to the AI's clarifying question (search scope):
   check and the production build are clean.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 16: Page-size picker beside the result summary
+
+**Prompt (verbatim):**
+
+> should give the per page option at the top beside showing 1-20
+
+**AI suggestion (summary):**
+- Moved "Per page" out of the bottom pagination bar into a small `PageSizeSelect` component in the
+  results header, next to "Showing 1–20 of N stories". It's a native `<select>` with a visible
+  `<label for>`.
+- The picker reads the page size from the URL, so it stays visible and stable while loading.
+- The bottom bar now holds only page navigation and is hidden when there is a single page.
+- **Results:** 83 frontend tests pass. Lint, the Prettier check and the build are clean.
+
+**My decision:** Accepted / Modified / Rejected – reason:

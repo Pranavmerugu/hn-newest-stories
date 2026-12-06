@@ -4,7 +4,14 @@
 
 <div class="results-header">
   <h1 #resultsHeading class="results-header__title" tabindex="-1">Newest stories</h1>
-  <p class="results-header__summary" role="status" aria-live="polite">{{ summary() }}</p>
+  <div class="results-header__meta">
+    <p class="results-header__summary" role="status" aria-live="polite">{{ summary() }}</p>
+    <app-page-size-select
+      [pageSize]="query().pageSize"
+      [options]="pageSizeOptions"
+      (pageSizeChange)="onPageSizeChange($event)"
+    />
+  </div>
 </div>
 
 @let current = state();
@@ -37,15 +44,10 @@
       />
     }
 
-    @if (result.totalCount > 0) {
-      <app-paginator
-        [page]="result.page"
-        [totalPages]="result.totalPages"
-        [pageSize]="result.pageSize"
-        [pageSizeOptions]="pageSizeOptions"
-        (pageChange)="onPageChange($event)"
-        (pageSizeChange)="onPageSizeChange($event)"
-      />
-    }
+    <app-paginator
+      [page]="result.page"
+      [totalPages]="result.totalPages"
+      (pageChange)="onPageChange($event)"
+    />
   }
 }

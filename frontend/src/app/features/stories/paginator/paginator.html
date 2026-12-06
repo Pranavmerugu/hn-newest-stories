@@ -1,5 +1,5 @@
-<div class="paginator">
-  @if (totalPages() > 1) {
+@if (totalPages() > 1) {
+  <div class="paginator">
     <nav class="paginator__pages" aria-label="Pagination">
       <button
         type="button"
@@ -40,14 +40,5 @@
         Next <span aria-hidden="true">→</span>
       </button>
     </nav>
-  }
-
-  <label class="paginator__size">
-    Per page
-    <select (change)="onPageSizeChange($event)">
-      @for (option of pageSizeOptions(); track option) {
-        <option [value]="option" [selected]="option === pageSize()">{{ option }}</option>
-      }
-    </select>
-  </label>
-</div>
+  </div>
+}
