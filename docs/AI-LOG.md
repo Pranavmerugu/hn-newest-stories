@@ -859,3 +859,25 @@ Answers to the AI's clarifying questions:
   page, and the "ask hn" search showing the Discussion badge. The other three images were deleted.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+---
+
+## Entry 23: Removing unnecessary files
+
+**Prompt (verbatim):**
+
+> also can you remove if any files are unnecessary in github be careful cloning should work perfectly
+
+**AI suggestion (summary):**
+- Reviewed all 151 tracked files. Removed the Angular CLI template leftovers that nothing uses:
+  `frontend/.vscode/` (3 editor config files) and the nested `frontend/.gitignore`.
+- Moved the few frontend ignore rules the root `.gitignore` lacked into it. Checked that
+  `node_modules`, `.angular`, `dist`, `bin` and `obj` are still ignored.
+- Scanned for dead code: no unreferenced backend types (three extension-method classes are used
+  through their methods), no unimported frontend files, and no unused constants on either side.
+- Kept everything else, since each file is used by the build, tests, deployment or README.
+- **Verified from a fresh clone before pushing:**
+  - 146 backend tests and 83 frontend tests pass; lint, the format check and the build pass.
+  - `git status` stays clean after install, test and build, so the ignore rules still work.
+  - Both apps start, and a browser rendered search results through the dev proxy.
+
+**My decision:** Accepted / Modified / Rejected – reason:
