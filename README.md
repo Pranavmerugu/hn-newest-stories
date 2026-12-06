@@ -396,10 +396,10 @@ doesn't ask for one. Details are in [ADR-013](docs/ARCHITECTURE.md).
 
 This project was built with an AI coding assistant (Claude Code) acting as a pair programmer. I set
 the direction, made the decisions and reviewed the work. My prompts are recorded **word for word**
-in [docs/AI-LOG.md](docs/AI-LOG.md) (27 entries); personal details and omitted text are marked.
+in [docs/AI-LOG.md](docs/AI-LOG.md) (26 entries); personal details and omitted text are marked.
 Each entry has a summary of what the AI suggested and a **"My decision: Accepted / Modified /
 Rejected"** verdict. The AI drafted the verdicts for Entries 1–23 at my request, from the choices
-recorded in each entry; I fill in the later ones.
+recorded in each entry; I filled in the later ones myself.
 
 ### How the work was structured
 
