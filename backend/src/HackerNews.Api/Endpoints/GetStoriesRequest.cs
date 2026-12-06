@@ -11,9 +11,7 @@ public sealed record GetStoriesRequest(
     [property: Range(StoryQueryLimits.MinPageSize, StoryQueryLimits.MaxPageSize)]
     int PageSize = StoryQueryLimits.DefaultPageSize,
     [property: StringLength(StoryQueryLimits.MaxSearchLength)]
-    string? Search = null,
-    [property: StringLength(StoryQueryLimits.MaxAuthorLength)]
-    string? Author = null)
+    string? Search = null)
 {
-    public GetNewestStoriesQuery ToQuery() => new(Page, PageSize, Search, Author);
+    public GetNewestStoriesQuery ToQuery() => new(Page, PageSize, Search);
 }

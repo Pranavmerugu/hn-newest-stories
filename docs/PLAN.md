@@ -9,6 +9,10 @@ This plan builds on the decisions in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Every other open point in section 6 uses the recommended default.
 
+> **Later change (Phase 2 review):** the author filter, the `/api/stories/authors` endpoint and the
+> author on each row were removed. Search now matches titles that contain every typed word, whole
+> or partial. The author-related rows below are kept as the original plan; see the revised ADR-014.
+
 ---
 
 ## 1. Repository layout

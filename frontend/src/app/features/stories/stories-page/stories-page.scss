@@ -1,7 +1,5 @@
 .controls {
-  display: grid;
-  grid-template-columns: 3fr 2fr;
-  gap: var(--space-4);
+  max-width: 36rem;
   margin-bottom: var(--space-5);
 }
 
@@ -47,11 +45,5 @@
     background: none;
     color: var(--color-text);
     cursor: pointer;
-  }
-}
-
-@media (max-width: 760px) {
-  .controls {
-    grid-template-columns: 1fr;
   }
 }

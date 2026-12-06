@@ -2,28 +2,14 @@
 <article class="story">
   <span class="story__rank" aria-hidden="true">{{ rank() }}</span>
 
-  <div class="story__body">
-    <h2 class="story__title">
-      <a class="story__link" [href]="s.url ?? s.hnUrl" target="_blank" rel="noopener noreferrer">
-        {{ s.title }}<span class="visually-hidden"> (opens in a new tab)</span>
-      </a>
-      @if (s.domain) {
-        <span class="story__domain">{{ s.domain }}</span>
-      } @else {
-        <span class="story__badge" title="This post has no external link; it opens the Hacker News discussion">Discussion</span>
-      }
-    </h2>
-
-    <p class="story__meta">
-      by
-      <button
-        type="button"
-        class="story__author"
-        [attr.aria-label]="'Show only stories by ' + s.author"
-        (click)="authorSelected.emit(s.author)"
-      >
-        {{ s.author }}
-      </button>
-    </p>
-  </div>
+  <h2 class="story__title">
+    <a class="story__link" [href]="s.url ?? s.hnUrl" target="_blank" rel="noopener noreferrer">
+      {{ s.title }}<span class="visually-hidden"> (opens in a new tab)</span>
+    </a>
+    @if (s.domain) {
+      <span class="story__domain">{{ s.domain }}</span>
+    } @else {
+      <span class="story__badge" title="This post has no external link; it opens the Hacker News discussion">Discussion</span>
+    }
+  </h2>
 </article>

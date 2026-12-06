@@ -12,7 +12,4 @@ public static class StoryQueryLimits
     public const int MaxPageSize = 50;
 
     public const int MaxSearchLength = 100;
-
-    /// <summary>HN usernames are at most 15 characters.</summary>
-    public const int MaxAuthorLength = 15;
 }

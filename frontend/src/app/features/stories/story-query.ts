@@ -6,7 +6,6 @@ export const DEFAULT_STORY_QUERY: StoryQuery = {
   page: STORY_QUERY_LIMITS.defaultPage,
   pageSize: STORY_QUERY_LIMITS.defaultPageSize,
   search: '',
-  author: '',
 };
 
 /**
@@ -20,7 +19,6 @@ export function parseStoryQuery(params: ParamMap): StoryQuery {
     page: Math.max(STORY_QUERY_LIMITS.defaultPage, toInt(params.get(URL_PARAMS.page)) ?? STORY_QUERY_LIMITS.defaultPage),
     pageSize: isAllowedPageSize(pageSize) ? pageSize : STORY_QUERY_LIMITS.defaultPageSize,
     search: (params.get(URL_PARAMS.search) ?? '').trim().slice(0, STORY_QUERY_LIMITS.maxSearchLength),
-    author: (params.get(URL_PARAMS.author) ?? '').trim().slice(0, STORY_QUERY_LIMITS.maxAuthorLength),
   };
 }
 
@@ -28,7 +26,6 @@ export function parseStoryQuery(params: ParamMap): StoryQuery {
 export function toQueryParams(query: StoryQuery): Params {
   return {
     [URL_PARAMS.search]: query.search || null,
-    [URL_PARAMS.author]: query.author || null,
     [URL_PARAMS.page]: query.page === DEFAULT_STORY_QUERY.page ? null : query.page,
     [URL_PARAMS.pageSize]: query.pageSize === DEFAULT_STORY_QUERY.pageSize ? null : query.pageSize,
   };

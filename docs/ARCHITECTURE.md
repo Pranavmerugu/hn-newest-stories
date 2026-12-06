@@ -21,7 +21,7 @@ leaves room for the developer's own rationale.
 | 011 | UI direction | Editorial/typographic, dense list, light/dark, WCAG 2.1 AA |
 | 012 | Test tooling | xUnit v3 + NSubstitute + AwesomeAssertions; Vitest; no E2E |
 | 013 | Deployment & CI | Azure Static Web Apps (Angular) + App Service (API), GitHub Actions, real deployment |
-| 014 | Find vs filter | Find = title text search; filter = author |
+| 014 | Search | Plain-word title search: every word must appear, whole or partial (author filter removed) |
 | 015 | Angular version | Angular 21 (LTS) |
 | 016 | Logging, error handling, configuration | Structured logs + OpenTelemetry, chained IExceptionHandlers, validated options, constants classes |
 
@@ -131,10 +131,8 @@ leaves room for the developer's own rationale.
 ## ADR-006: Paged response envelope and ProblemDetails errors
 
 - **Decision:**
-  - `GET /api/stories?page=1&pageSize=20&search=term&author=pg` returns the envelope below.
-    `search` and `author` are both optional and combine with AND (see ADR-014).
-  - `GET /api/stories/authors` returns the distinct authors in the cached snapshot, sorted. The
-    author filter uses this list for suggestions.
+  - `GET /api/stories?page=1&pageSize=20&search=rust%20db` returns the envelope below.
+    `search` is optional (see ADR-014 for how it matches).
   - The response envelope:
     ```json
     {
@@ -146,9 +144,8 @@ leaves room for the developer's own rationale.
       "page": 1, "pageSize": 20, "totalCount": 137, "totalPages": 7
     }
     ```
-  - Validation: `page ≥ 1`, `1 ≤ pageSize ≤ 50`, `search` up to 100 characters, `author` up to
-    15 characters (the longest HN username allowed). Bad input returns **400**
-    `ValidationProblemDetails`.
+  - Validation: `1 ≤ page ≤ 10000`, `1 ≤ pageSize ≤ 50`, `search` up to 100 characters. Bad input
+    returns **400** `ValidationProblemDetails`.
   - A page past the end returns **200** with empty `items` and the correct `totalPages`, so the
     client can recover.
   - HN unavailable with nothing cached returns **503** `ProblemDetails`. Unhandled exceptions
@@ -230,12 +227,11 @@ leaves room for the developer's own rationale.
 - **Decision:**
   - **Style:** editorial/typographic. A serif display face for headlines and a neutral sans-serif
     for metadata, a restrained palette with one HN-orange-inspired accent, and generous line height.
-  - **Layout:** a dense list. Each row shows rank, title and domain, then the author. Stories
-    without a URL link to the HN discussion and show a "Discussion" badge.
-    - *Amendment:* score, relative time and comment count were removed during review, because the
-      brief only requires title and link. Author stays because clicking it applies the author
-      filter. Domain stays because it shows where the link goes. The API still returns the other
-      fields.
+  - **Layout:** a dense list. Each row shows rank, title and domain. Stories without a URL link to
+    the HN discussion and show a "Discussion" badge.
+    - *Amendment:* score, relative time, comment count and finally author were removed during
+      review, because the brief only requires title and link. Domain stays because it shows where
+      the link goes. The API still returns the other fields.
   - **No footer**, as the developer decided during review.
   - **Theming:** light and dark themes using CSS custom properties. The default follows
     `prefers-color-scheme`, a toggle overrides it, and the choice is saved in `localStorage`.
@@ -300,7 +296,32 @@ leaves room for the developer's own rationale.
   Azure resources and GitHub workflows are both set up as part of Phase 2.
 - **Developer's rationale:** _(fill in)_
 
-## ADR-014: "Find" searches titles, "filter" narrows by author
+## ADR-014: Plain-word title search (revised; author filter removed)
+
+- **Decision (current):**
+  - One search box. Users type ordinary words with no syntax (no quotes, no `*`).
+  - The input is split on whitespace. A story matches when **every** word appears somewhere in its
+    title, case-insensitively, in any order, as a whole or partial word.
+    - Typing an exact title finds that story ("exact titles").
+    - Partial words act as implicit wildcards: `kube netw` finds "Kubernetes networking explained"
+      (wildcards without the user typing `*`).
+    - Characters such as `"`, `*` and `+` are matched literally, so `c++` works.
+  - The logic lives in `SearchTerms` (Application layer) and is unit-tested on its own.
+- **Why the author filter was removed:** the developer noted that authors rarely repeat in the
+  newest ~200 stories, so a filter by author nearly always returns one story. The filter, its
+  `GET /api/stories/authors` endpoint, the `author` query parameter and the author name on each row
+  were all removed.
+- **Alternatives considered for search:**
+  - Keep a single substring match of the whole phrase. Rejected because "rust database" would
+    miss "Rust embedded database".
+  - Real wildcard or quoted-phrase syntax. Rejected because the developer wants users to type plain
+    words only.
+  - Match any word (OR) instead of every word (AND). Rejected because each extra word should
+    narrow results, not widen them.
+- **Developer's direction:** remove the author filter; users type plain words and should get exact
+  title matches and wildcard-like matches.
+
+### Original decision (superseded)
 
 - **Decision:** The brief asks for a feature that lets users "filter or find stories". These are
   treated as two separate operations:

@@ -14,18 +14,11 @@ export class StoriesApiService {
   getStories(query: StoryQuery): Observable<PagedResult<Story>> {
     let params = new HttpParams().set('page', query.page).set('pageSize', query.pageSize);
 
-    // Omit empty criteria so the request (and any HTTP cache key) stays canonical.
+    // Omit an empty search so the request (and any HTTP cache key) stays canonical.
     if (query.search) {
       params = params.set('search', query.search);
     }
-    if (query.author) {
-      params = params.set('author', query.author);
-    }
 
     return this.http.get<PagedResult<Story>>(`${this.baseUrl}${API_ROUTES.stories}`, { params });
-  }
-
-  getAuthors(): Observable<string[]> {
-    return this.http.get<string[]>(`${this.baseUrl}${API_ROUTES.authors}`);
   }
 }

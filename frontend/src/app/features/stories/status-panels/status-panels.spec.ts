@@ -3,26 +3,25 @@ import { EmptyState } from './empty-state';
 import { ErrorState } from './error-state';
 
 describe('EmptyState', () => {
-  async function render(search: string, author: string) {
+  async function render(search: string) {
     const fixture = TestBed.createComponent(EmptyState);
     fixture.componentRef.setInput('search', search);
-    fixture.componentRef.setInput('author', author);
     let cleared = 0;
-    fixture.componentInstance.clearCriteria.subscribe(() => cleared++);
+    fixture.componentInstance.clearSearch.subscribe(() => cleared++);
     await fixture.whenStable();
     return { element: fixture.nativeElement as HTMLElement, cleared: () => cleared };
   }
 
-  it('explains what matched nothing and offers to clear', async () => {
-    const { element, cleared } = await render('rust', 'pg');
+  it('explains what matched nothing and offers to clear the search', async () => {
+    const { element, cleared } = await render('rust db');
 
-    expect(element.textContent).toContain('titles containing “rust” among stories by pg');
+    expect(element.textContent).toContain('contain all of “rust db”');
     element.querySelector('button')!.click();
     expect(cleared()).toBe(1);
   });
 
-  it('has no clear button when nothing is filtered', async () => {
-    const { element } = await render('', '');
+  it('has no clear button when there is no search', async () => {
+    const { element } = await render('');
 
     expect(element.textContent).toContain('no new stories');
     expect(element.querySelector('button')).toBeNull();

@@ -1,5 +1,5 @@
 /**
- * A story as displayed. The API returns more fields (score, comment count, publish time);
+ * A story as displayed. The API returns more fields (author, score, comment count, publish time);
  * only what the UI uses is declared here.
  */
 export interface Story {
@@ -11,7 +11,6 @@ export interface Story {
   domain: string | null;
   /** Hacker News discussion page; always present, used when there is no `url`. */
   hnUrl: string;
-  author: string;
 }
 
 export interface PagedResult<T> {
@@ -22,10 +21,9 @@ export interface PagedResult<T> {
   totalPages: number;
 }
 
-/** What the user asked for: page, page size, title search ("find") and author ("filter"). */
+/** What the user asked for: page, page size and title search words. */
 export interface StoryQuery {
   page: number;
   pageSize: number;
   search: string;
-  author: string;
 }

@@ -110,22 +110,24 @@ public sealed class StoriesEndpointTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task Search_FindsByTitle_AndAuthor_FiltersExactly()
+    public async Task Search_MatchesPlainWordsInTitles()
     {
         _factory.HackerNews
-            .WithStory(1, "Rust in production", by: "alice")
-            .WithStory(2, "Rust for beginners", by: "bob")
-            .WithStory(3, "Go tips", by: "alice")
+            .WithStory(1, "Rust in production")
+            .WithStory(2, "Rust for beginners")
+            .WithStory(3, "Go in production")
             .Publish();
 
-        var byTitle = await GetPage("?search=RUST");
-        var byAuthor = await GetPage("?author=Alice");
-        var both = await GetPage("?search=rust&author=alice");
+        var oneWord = await GetPage("?search=RUST");
+        var twoWords = await GetPage("?search=production%20rust");
+        var partial = await GetPage("?search=prod");
+        var exactTitle = await GetPage("?search=Go%20in%20production");
         var none = await GetPage("?search=python");
 
-        byTitle!.Items.Select(s => s.Id).Should().Equal(2, 1);
-        byAuthor!.Items.Select(s => s.Id).Should().Equal(3, 1);
-        both!.Items.Select(s => s.Id).Should().Equal(1);
+        oneWord!.Items.Select(s => s.Id).Should().Equal(2, 1);
+        twoWords!.Items.Select(s => s.Id).Should().Equal(1);
+        partial!.Items.Select(s => s.Id).Should().Equal(3, 1);
+        exactTitle!.Items.Select(s => s.Id).Should().Equal(3);
         none!.TotalCount.Should().Be(0);
         none.TotalPages.Should().Be(0);
     }
@@ -135,7 +137,6 @@ public sealed class StoriesEndpointTests : IAsyncDisposable
     [InlineData("?page=10001")]
     [InlineData("?pageSize=0")]
     [InlineData("?pageSize=51")]
-    [InlineData("?author=abcdefghijklmnop")] // 16 chars
     public async Task InvalidQuery_Returns400ValidationProblem(string query)
     {
         GivenStories(1);
@@ -187,7 +188,7 @@ public sealed class StoriesEndpointTests : IAsyncDisposable
 
         await client.GetAsync("/api/stories", Ct);
         await client.GetAsync("/api/stories?page=2", Ct);
-        await client.GetAsync("/api/stories/authors", Ct);
+        await client.GetAsync("/api/stories?search=story", Ct);
 
         _factory.HackerNews.NewStoriesRequests.Should().Be(1);
     }
@@ -212,16 +213,10 @@ public sealed class StoriesEndpointTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task GetAuthors_ReturnsDistinctSortedAuthors()
+    public async Task AuthorsEndpoint_NoLongerExists()
     {
-        _factory.HackerNews
-            .WithStory(1, "a", by: "zed")
-            .WithStory(2, "b", by: "alice")
-            .WithStory(3, "c", by: "zed")
-            .Publish();
+        var response = await _factory.CreateClient().GetAsync("/api/stories/authors", Ct);
 
-        var authors = await _factory.CreateClient().GetFromJsonAsync<string[]>("/api/stories/authors", Ct);
-
-        authors.Should().Equal("alice", "zed");
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 }

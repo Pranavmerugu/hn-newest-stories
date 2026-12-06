@@ -27,9 +27,8 @@ describe('StoriesPage', () => {
 
   afterEach(() => http.verify());
 
-  async function open(url: string, authors: string[] = ['alice']) {
+  async function open(url: string) {
     harness = await RouterTestingHarness.create(url);
-    http.expectOne('/api/stories/authors').flush(authors);
   }
 
   const storiesRequest = (): TestRequest => http.expectOne((r) => r.url === '/api/stories');
@@ -44,11 +43,11 @@ describe('StoriesPage', () => {
   }
 
   it('reads the query from the URL and requests that page', async () => {
-    await open('/?q=rust&author=pg&page=2&size=10');
+    await open('/?q=rust%20db&page=2&size=10');
 
     const request = storiesRequest();
-    expect(request.request.params.get('search')).toBe('rust');
-    expect(request.request.params.get('author')).toBe('pg');
+    expect(request.request.params.get('search')).toBe('rust db');
+    expect(request.request.params.has('author')).toBe(false);
     expect(request.request.params.get('page')).toBe('2');
     expect(request.request.params.get('pageSize')).toBe('10');
     await respond(request, aPage([aStory()], { page: 2, pageSize: 10, totalCount: 11 }));
@@ -135,23 +134,20 @@ describe('StoriesPage', () => {
     await respond(storiesRequest(), aPage([], { totalCount: 0 }));
   });
 
-  it('clicking an author applies the author filter', async () => {
-    await open('/?page=2');
-    await respond(storiesRequest(), aPage([aStory({ author: 'dang' })], { page: 2, totalCount: 30 }));
+  it('ignores a stale author parameter from old links', async () => {
+    await open('/?author=dang&q=go');
 
-    element().querySelector<HTMLButtonElement>('.story__author')!.click();
-    await harness.fixture.whenStable();
-
-    expect(currentUrl()).toBe('/?author=dang');
-    await respond(storiesRequest(), aPage([aStory({ author: 'dang' })]));
-    expect(text('.chip')).toContain('dang');
+    const request = storiesRequest();
+    expect(request.request.params.has('author')).toBe(false);
+    await respond(request, aPage([aStory()]));
   });
 
-  it('shows an empty state that can clear the criteria', async () => {
-    await open('/?q=zzz&author=nobody');
+  it('shows an empty state that can clear the search', async () => {
+    await open('/?q=zzz');
     await respond(storiesRequest(), aPage([], { totalCount: 0 }));
 
     expect(text('app-empty-state')).toContain('No stories found');
+    expect(text('app-empty-state')).toContain('“zzz”');
     element().querySelector<HTMLButtonElement>('app-empty-state button')!.click();
     await harness.fixture.whenStable();
 
@@ -183,15 +179,6 @@ describe('StoriesPage', () => {
 
     await respond(storiesRequest(), aPage([aStory()]));
     expect(element().querySelector('[role="alert"]')).toBeNull();
-    expect(element().querySelectorAll('app-story-row').length).toBe(1);
-  });
-
-  it('still works when author suggestions fail to load', async () => {
-    harness = await RouterTestingHarness.create('/');
-    http.expectOne('/api/stories/authors').flush(null, { status: 500, statusText: 'Error' });
-
-    await respond(storiesRequest(), aPage([aStory()]));
-
     expect(element().querySelectorAll('app-story-row').length).toBe(1);
   });
 

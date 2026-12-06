@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Story } from '../../../core/models/story.model';
 
 /**
  * One story: headline linking to the article, or to the HN discussion (with a "Discussion" badge)
- * when the story has no URL. Clicking the author applies the author filter.
+ * when the story has no URL.
  */
 @Component({
   selector: 'app-story-row',
@@ -14,6 +14,4 @@ import { Story } from '../../../core/models/story.model';
 export class StoryRow {
   readonly story = input.required<Story>();
   readonly rank = input.required<number>();
-
-  readonly authorSelected = output<string>();
 }

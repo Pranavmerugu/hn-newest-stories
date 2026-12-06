@@ -24,7 +24,7 @@ describe('StoriesApiService', () => {
   afterEach(() => http.verify());
 
   it('requests a page with paging parameters only when no criteria are set', () => {
-    service.getStories({ page: 2, pageSize: 20, search: '', author: '' }).subscribe();
+    service.getStories({ page: 2, pageSize: 20, search: '' }).subscribe();
 
     const request = http.expectOne((r) => r.url === 'https://api.test/api/stories');
     expect(request.request.method).toBe('GET');
@@ -34,12 +34,11 @@ describe('StoriesApiService', () => {
     request.flush(emptyPage());
   });
 
-  it('sends search and author when present', () => {
-    service.getStories({ page: 1, pageSize: 10, search: 'rust', author: 'pg' }).subscribe();
+  it('sends search when present', () => {
+    service.getStories({ page: 1, pageSize: 10, search: 'rust' }).subscribe();
 
     const request = http.expectOne((r) => r.url === 'https://api.test/api/stories');
     expect(request.request.params.get('search')).toBe('rust');
-    expect(request.request.params.get('author')).toBe('pg');
     request.flush(emptyPage());
   });
 
@@ -47,7 +46,7 @@ describe('StoriesApiService', () => {
     const page: PagedResult<Story> = { ...emptyPage(), totalCount: 1, totalPages: 1 };
     let result: PagedResult<Story> | undefined;
 
-    service.getStories({ page: 1, pageSize: 20, search: '', author: '' }).subscribe((r) => (result = r));
+    service.getStories({ page: 1, pageSize: 20, search: '' }).subscribe((r) => (result = r));
     http.expectOne(() => true).flush(page);
 
     expect(result).toEqual(page);
@@ -56,19 +55,10 @@ describe('StoriesApiService', () => {
   it('propagates HTTP errors to the caller', () => {
     let status: number | undefined;
 
-    service.getStories({ page: 1, pageSize: 20, search: '', author: '' }).subscribe({ error: (e) => (status = e.status) });
+    service.getStories({ page: 1, pageSize: 20, search: '' }).subscribe({ error: (e) => (status = e.status) });
     http.expectOne(() => true).flush(null, { status: 503, statusText: 'Service Unavailable' });
 
     expect(status).toBe(503);
-  });
-
-  it('loads authors from the authors endpoint', () => {
-    let authors: string[] | undefined;
-
-    service.getAuthors().subscribe((a) => (authors = a));
-    http.expectOne('https://api.test/api/stories/authors').flush(['alice', 'bob']);
-
-    expect(authors).toEqual(['alice', 'bob']);
   });
 });
 

@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { STORY_QUERY_LIMITS } from '../../../core/constants/app.constants';
 
-/** "Find": free-text title search. Emits on every keystroke; the page debounces. */
+/**
+ * Free-text title search with no syntax: the API matches titles containing every typed word, whole or
+ * partial. Emits on every keystroke; the page debounces.
+ */
 @Component({
   selector: 'app-search-box',
   template: `
@@ -13,7 +16,8 @@ import { STORY_QUERY_LIMITS } from '../../../core/constants/app.constants';
           id="story-search"
           class="field__input"
           type="search"
-          placeholder="e.g. Rust, Show HN, AI…"
+          placeholder="e.g. rust, show hn, open source db…"
+          aria-describedby="story-search-hint"
           autocomplete="off"
           [attr.maxlength]="maxLength"
           [value]="value()"
@@ -24,9 +28,10 @@ import { STORY_QUERY_LIMITS } from '../../../core/constants/app.constants';
           <button type="button" class="field__clear" aria-label="Clear search" (click)="valueChange.emit('')">×</button>
         }
       </div>
+      <p id="story-search-hint" class="field__hint">Matches titles containing all your words, in any order. Part of a word works too.</p>
     </div>
   `,
-  styleUrl: '../filters.scss',
+  styleUrl: './search-box.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchBox {

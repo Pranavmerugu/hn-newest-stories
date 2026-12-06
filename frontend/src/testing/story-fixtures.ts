@@ -8,7 +8,6 @@ export function aStory(overrides: Partial<Story> = {}): Story {
     url: `https://example.com/${id}`,
     domain: 'example.com',
     hnUrl: `https://news.ycombinator.com/item?id=${id}`,
-    author: 'alice',
     ...overrides,
   };
 }

@@ -7,9 +7,9 @@ describe('parseStoryQuery', () => {
   });
 
   it('reads all parameters', () => {
-    const query = parseStoryQuery(convertToParamMap({ q: 'rust', author: 'pg', page: '3', size: '50' }));
+    const query = parseStoryQuery(convertToParamMap({ q: 'rust db', page: '3', size: '50' }));
 
-    expect(query).toEqual({ search: 'rust', author: 'pg', page: 3, pageSize: 50 });
+    expect(query).toEqual({ search: 'rust db', page: 3, pageSize: 50 });
   });
 
   it.each(['0', '-2', 'abc', '1.5', ''])('normalises invalid page "%s" to 1', (page) => {
@@ -20,30 +20,28 @@ describe('parseStoryQuery', () => {
     expect(parseStoryQuery(convertToParamMap({ size })).pageSize).toBe(20);
   });
 
-  it('trims and caps search and author to the API limits', () => {
-    const query = parseStoryQuery(convertToParamMap({ q: `  ${'a'.repeat(150)}  `, author: ' averyveryverylongname ' }));
+  it('trims and caps search to the API limit', () => {
+    const query = parseStoryQuery(convertToParamMap({ q: `  ${'a'.repeat(150)}  ` }));
 
     expect(query.search).toHaveLength(100);
-    expect(query.author).toBe('averyveryverylo');
   });
 });
 
 describe('toQueryParams', () => {
   it('omits default values so URLs stay short', () => {
-    expect(toQueryParams(DEFAULT_STORY_QUERY)).toEqual({ q: null, author: null, page: null, size: null });
+    expect(toQueryParams(DEFAULT_STORY_QUERY)).toEqual({ q: null, page: null, size: null });
   });
 
   it('writes non-default values', () => {
-    expect(toQueryParams({ search: 'go', author: 'dang', page: 2, pageSize: 50 })).toEqual({
+    expect(toQueryParams({ search: 'go', page: 2, pageSize: 50 })).toEqual({
       q: 'go',
-      author: 'dang',
       page: 2,
       size: 50,
     });
   });
 
   it('round-trips through parseStoryQuery', () => {
-    const original = { search: 'rust', author: 'pg', page: 4, pageSize: 10 };
+    const original = { search: 'rust', page: 4, pageSize: 10 };
     const params = Object.fromEntries(
       Object.entries(toQueryParams(original)).filter(([, v]) => v !== null).map(([k, v]) => [k, String(v)]),
     );

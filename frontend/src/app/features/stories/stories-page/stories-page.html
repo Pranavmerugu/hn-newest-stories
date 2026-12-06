@@ -1,11 +1,5 @@
-<section class="controls" aria-label="Find and filter stories">
+<section class="controls" aria-label="Search stories">
   <app-search-box [value]="searchInput()" (valueChange)="onSearchInput($event)" />
-  <app-author-filter
-    [authors]="authors()"
-    [selected]="query().author"
-    (authorSelected)="onAuthorSelected($event)"
-    (cleared)="onAuthorCleared()"
-  />
 </section>
 
 <div class="results-header">
@@ -24,7 +18,7 @@
   @case ('success') {
     @let result = current.result;
     @if (result.totalCount === 0) {
-      <app-empty-state [search]="query().search" [author]="query().author" (clearCriteria)="clearCriteria()" />
+      <app-empty-state [search]="query().search" (clearSearch)="clearSearch()" />
     } @else if (result.items.length === 0) {
       <div class="out-of-range">
         <p>This page doesn't exist any more. New stories may have pushed the list around.</p>
@@ -33,11 +27,7 @@
         </button>
       </div>
     } @else {
-      <app-story-list
-        [stories]="result.items"
-        [firstRank]="(result.page - 1) * result.pageSize + 1"
-        (authorSelected)="onAuthorSelected($event)"
-      />
+      <app-story-list [stories]="result.items" [firstRank]="(result.page - 1) * result.pageSize + 1" />
     }
 
     @if (result.totalCount > 0) {

@@ -537,3 +537,40 @@ There was no new prompt. The work continued under the instruction quoted in Entr
 - **Results:** 81 frontend tests pass. ADR-011 was amended.
 
 **My decision:** Accepted / Modified / Rejected – reason:
+
+---
+
+## Entry 12: Removing the author filter and plain-word search
+
+**Prompts (verbatim):**
+
+> I don't think we need author filter as there are no repetitive authors but search should search for exact titles and also for wildcards
+
+Answers to the AI's clarifying questions:
+
+> Search: users will type whatever word they want we need to show the results based on the word they will not enter " or *
+>
+> Author text on rows: Remove it (Rec.)
+>
+> API scope: Remove everywhere (Rec.)
+
+**AI suggestion (summary):**
+- Asked three clarifying questions: what "wildcards" means for users, whether to keep the author
+  name on rows, and whether to remove the author filter from the API too.
+- **Search:** pointed out that the old single-substring match already found exact titles and
+  partial words, but missed multi-word queries in a different order. Implemented `SearchTerms`:
+  split the input on whitespace, and match a title when every word appears in it
+  (case-insensitive, any order, partial words allowed). No query syntax; `"`, `*` and `+` are
+  matched literally.
+- **Author:** removed it everywhere:
+  - API: the `author` parameter and its validation limit, the `GetAuthors` query, handler and
+    endpoint, and their routes and DI registration.
+  - UI: the author filter component and its styles, the author button on rows, and the author
+    URL parameter. An old link with `?author=` is ignored.
+  - Kept `author` in the API response and the domain model, because HN data is validated on it
+    and the API describes the resource rather than one screen.
+- Added a hint under the search box that explains the matching, and updated the empty state.
+- Rewrote ADR-014 (the original is kept as "superseded"), and updated ADR-006, ADR-011 and PLAN.md.
+- **Results:** 137 backend tests and 75 frontend tests pass, and the production build succeeds.
+
+**My decision:** Accepted / Modified / Rejected – reason:

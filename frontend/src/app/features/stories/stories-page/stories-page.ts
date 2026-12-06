@@ -15,7 +15,6 @@ import { toUserMessage } from '../../../core/api/error-message';
 import { StoriesApiService } from '../../../core/api/stories-api.service';
 import { SKELETON_ROW_COUNT, STORY_QUERY_LIMITS, UI_TIMING } from '../../../core/constants/app.constants';
 import { PagedResult, Story, StoryQuery } from '../../../core/models/story.model';
-import { AuthorFilter } from '../author-filter/author-filter';
 import { Paginator } from '../paginator/paginator';
 import { SearchBox } from '../search-box/search-box';
 import { EmptyState } from '../status-panels/empty-state';
@@ -30,7 +29,7 @@ type LoadState =
   | { status: 'error'; message: string };
 
 const sameQuery = (a: StoryQuery, b: StoryQuery) =>
-  a.page === b.page && a.pageSize === b.pageSize && a.search === b.search && a.author === b.author;
+  a.page === b.page && a.pageSize === b.pageSize && a.search === b.search;
 
 /**
  * Container for the stories screen. The URL is the single source of truth for page state (ADR-010):
@@ -39,7 +38,7 @@ const sameQuery = (a: StoryQuery, b: StoryQuery) =>
  */
 @Component({
   selector: 'app-stories-page',
-  imports: [AuthorFilter, EmptyState, ErrorState, Paginator, SearchBox, StoryList, StorySkeleton],
+  imports: [EmptyState, ErrorState, Paginator, SearchBox, StoryList, StorySkeleton],
   templateUrl: './stories-page.html',
   styleUrl: './stories-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,11 +75,6 @@ export class StoriesPage {
     { initialValue: { status: 'loading' } as LoadState },
   );
 
-  /** Suggestions for the author filter; failure just means no suggestions. */
-  protected readonly authors = toSignal(this.api.getAuthors().pipe(catchError(() => of<string[]>([]))), {
-    initialValue: [],
-  });
-
   protected readonly summary = computed(() => {
     const state = this.state();
     if (state.status === 'loading') {
@@ -100,11 +94,10 @@ export class StoriesPage {
 
     const first = (page - 1) * pageSize + 1;
     const last = first + items.length - 1;
-    const { search, author } = this.query();
+    const { search } = this.query();
     return (
       `Showing ${first}–${last} of ${totalCount} ${totalCount === 1 ? 'story' : 'stories'}` +
-      (search ? ` matching “${search}”` : '') +
-      (author ? ` by ${author}` : '')
+      (search ? ` matching “${search}”` : '')
     );
   });
 
@@ -124,14 +117,6 @@ export class StoriesPage {
     this.searchInput.set(term);
   }
 
-  protected onAuthorSelected(author: string): void {
-    this.navigate({ author, page: STORY_QUERY_LIMITS.defaultPage });
-  }
-
-  protected onAuthorCleared(): void {
-    this.navigate({ author: '', page: STORY_QUERY_LIMITS.defaultPage });
-  }
-
   protected onPageChange(page: number): void {
     this.navigate({ page }).then(() => this.focusResults());
   }
@@ -140,9 +125,9 @@ export class StoriesPage {
     this.navigate({ pageSize, page: STORY_QUERY_LIMITS.defaultPage });
   }
 
-  protected clearCriteria(): void {
+  protected clearSearch(): void {
     this.searchInput.set('');
-    this.navigate({ search: '', author: '', page: STORY_QUERY_LIMITS.defaultPage });
+    this.navigate({ search: '', page: STORY_QUERY_LIMITS.defaultPage });
   }
 
   protected retry(): void {

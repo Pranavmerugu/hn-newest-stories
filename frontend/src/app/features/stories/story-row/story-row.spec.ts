@@ -44,23 +44,12 @@ describe('StoryRow', () => {
     }
   });
 
-  it('shows only the author as metadata', async () => {
-    await render(aStory({ author: 'pg' }));
+  it('shows only the title link and domain: no author, score, time or comments', async () => {
+    await render(aStory());
 
-    expect(element.querySelector('.story__meta')!.textContent!.replace(/\s+/g, ' ').trim()).toBe('by pg');
     expect(element.querySelectorAll('a').length).toBe(1);
-  });
-
-  it('emits the author when the author name is clicked', async () => {
-    await render(aStory({ author: 'dang' }));
-    const emitted: string[] = [];
-    fixture.componentInstance.authorSelected.subscribe((a) => emitted.push(a));
-
-    const authorButton = element.querySelector<HTMLButtonElement>('.story__author')!;
-    authorButton.click();
-
-    expect(emitted).toEqual(['dang']);
-    expect(authorButton.getAttribute('aria-label')).toBe('Show only stories by dang');
+    expect(element.querySelector('button')).toBeNull();
+    expect(element.querySelector('.story__meta')).toBeNull();
   });
 
   it('renders the rank', async () => {

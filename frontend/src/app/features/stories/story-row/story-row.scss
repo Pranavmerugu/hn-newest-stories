@@ -62,27 +62,6 @@
     text-transform: uppercase;
     vertical-align: 0.15em;
   }
-
-  &__meta {
-    margin: var(--space-1) 0 0;
-    font-size: var(--text-sm);
-    color: var(--color-muted);
-  }
-
-  &__author {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-text);
-    font-weight: 500;
-    cursor: pointer;
-    text-decoration: underline dotted;
-    text-underline-offset: 3px;
-
-    &:hover {
-      color: var(--color-accent);
-    }
-  }
 }
 
 @media (max-width: 600px) {

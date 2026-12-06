@@ -18,8 +18,8 @@ public class GetNewestStoriesHandlerTests
         _source.GetNewestAsync(Arg.Any<CancellationToken>()).Returns(stories);
 
     private Task<Common.PagedResult<Stories.StoryDto>> Handle(
-        int page = 1, int pageSize = 20, string? search = null, string? author = null) =>
-        _handler.HandleAsync(new GetNewestStoriesQuery(page, pageSize, search, author), TestContext.Current.CancellationToken);
+        int page = 1, int pageSize = 20, string? search = null) =>
+        _handler.HandleAsync(new GetNewestStoriesQuery(page, pageSize, search), TestContext.Current.CancellationToken);
 
     [Fact]
     public async Task NoCriteria_ReturnsRequestedPageInSourceOrder()
@@ -46,9 +46,56 @@ public class GetNewestStoriesHandlerTests
     }
 
     [Fact]
+    public async Task Search_ExactTitle_FindsThatStory()
+    {
+        Given(
+            TestStories.Make(1, "Show HN: A tiny Rust database"),
+            TestStories.Make(2, "Show HN: A tiny Go server"));
+
+        var result = await Handle(search: "show hn: a tiny rust database");
+
+        result.Items.Select(s => s.Id).Should().Equal(1);
+    }
+
+    [Fact]
+    public async Task Search_EveryWordMustAppear_InAnyOrder()
+    {
+        Given(
+            TestStories.Make(1, "Rust embedded database"),
+            TestStories.Make(2, "Database tuning in Postgres"),
+            TestStories.Make(3, "Rust for beginners"));
+
+        var result = await Handle(search: "database rust");
+
+        result.Items.Select(s => s.Id).Should().Equal(1);
+    }
+
+    [Fact]
+    public async Task Search_PartialWords_ActLikeWildcards()
+    {
+        Given(
+            TestStories.Make(1, "Kubernetes networking explained"),
+            TestStories.Make(2, "Networks of Kubernetes"),
+            TestStories.Make(3, "Docker networking"));
+
+        var result = await Handle(search: "kube netw");
+
+        result.Items.Select(s => s.Id).Should().Equal(1, 2);
+    }
+
+    [Fact]
+    public async Task Search_ExtraWhitespaceBetweenWords_IsIgnored()
+    {
+        Given(TestStories.Make(1, "Rust embedded database"));
+
+        var result = await Handle(search: "  rust \t  database ");
+
+        result.TotalCount.Should().Be(1);
+    }
+
+    [Fact]
     public async Task Search_DoesNotMatchAuthor()
     {
-        // ADR-014: "find" is title-only; author is the separate "filter".
         Given(TestStories.Make(1, "Unrelated title", author: "rustacean"));
 
         var result = await Handle(search: "rust");
@@ -60,11 +107,11 @@ public class GetNewestStoriesHandlerTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public async Task BlankSearchAndAuthor_AreIgnored(string? blank)
+    public async Task BlankSearch_IsIgnored(string? blank)
     {
         Given(TestStories.Many(3));
 
-        var result = await Handle(search: blank, author: blank);
+        var result = await Handle(search: blank);
 
         result.TotalCount.Should().Be(3);
     }
@@ -77,43 +124,6 @@ public class GetNewestStoriesHandlerTests
         var result = await Handle(search: "  show hn  ");
 
         result.TotalCount.Should().Be(1);
-    }
-
-    [Fact]
-    public async Task Author_MatchesExactlyIgnoringCase()
-    {
-        Given(
-            TestStories.Make(1, author: "pg"),
-            TestStories.Make(2, author: "PG"),
-            TestStories.Make(3, author: "pgdev"),
-            TestStories.Make(4, author: "dang"));
-
-        var result = await Handle(author: " Pg ");
-
-        result.Items.Select(s => s.Id).Should().Equal(1, 2);
-    }
-
-    [Fact]
-    public async Task Author_PartialNameDoesNotMatch()
-    {
-        Given(TestStories.Make(1, author: "pgdev"));
-
-        var result = await Handle(author: "p");
-
-        result.Items.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task SearchAndAuthor_CombineWithAnd()
-    {
-        Given(
-            TestStories.Make(1, "Rust tips", author: "alice"),
-            TestStories.Make(2, "Rust news", author: "bob"),
-            TestStories.Make(3, "Go tips", author: "alice"));
-
-        var result = await Handle(search: "rust", author: "alice");
-
-        result.Items.Select(s => s.Id).Should().Equal(1);
     }
 
     [Fact]
