@@ -150,16 +150,49 @@ on Windows, macOS and Linux.
 - **Ports:** 5080 (API) and 4200 (Angular) must be free.
 - **Accounts:** none needed, and no secrets or HTTPS certificates either.
 
+#### Windows: command not recognised, or "running scripts is disabled"
+
+**`'dotnet'`, `'node'` or `'npm' is not recognized`:** the install folder isn't on your PATH yet.
+1. Close the terminal (and VS Code) and open a new one. Installers only update the PATH for
+   terminals opened afterwards, so this fixes it most of the time.
+2. If it still fails, add the folder by hand:
+   1. Press **Win + R**, type `sysdm.cpl` and press **Enter**.
+   2. Go to **Advanced → Environment Variables**.
+   3. Under **User variables**, select **Path** → **Edit** → **New**, and add the folder that
+      contains `dotnet.exe` or `node.exe`. That's the folder you chose during installation; the
+      installers suggest a folder under Program Files.
+   4. Click **OK** three times, then open a new terminal.
+3. Check with `dotnet --list-sdks` and `node --version`.
+
+**`npm.ps1 cannot be loaded because running scripts is disabled on this system`:** PowerShell's
+execution policy blocks npm's PowerShell launcher. Fix it once for your user account:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+
+Answer **Y**, then open a new terminal. This allows scripts on your machine and signed scripts
+from the internet, for your user only; it doesn't need administrator rights. If you'd rather not
+change the policy, use **Command Prompt** instead of PowerShell, or type `npm.cmd` instead of `npm`
+(for example `npm.cmd ci`).
+
 ### 2. Get the code
+
+Open a terminal in the folder where you keep your projects, then:
 
 ```bash
 git clone https://github.com/Pranavmerugu/hn-newest-stories.git
 cd hn-newest-stories
 ```
 
+The `hn-newest-stories` folder this creates is the **repository root**. Every command below starts
+there. A new terminal opens in your home folder, so `cd` into the cloned folder first each time
+you open one. In the examples, `<clone-folder>` stands for wherever you ran `git clone`.
+
 ### 3. Start the API (terminal 1)
 
 ```bash
+cd <clone-folder>/hn-newest-stories
 dotnet run --project backend/src/HackerNews.Api --launch-profile http
 ```
 
@@ -180,8 +213,10 @@ The API warms its cache at startup, so the first story request is fast after a f
 
 ### 4. Start the Angular app (terminal 2)
 
+Open a **second** terminal and leave the API running in the first:
+
 ```bash
-cd frontend
+cd <clone-folder>/hn-newest-stories/frontend
 npm ci
 npm start
 ```
@@ -196,6 +231,8 @@ During development the Angular dev server forwards `/api/*` to `http://localhost
 Press `Ctrl+C` in each terminal.
 
 ### Quick reference
+
+"Repository root" is the cloned `hn-newest-stories` folder; `frontend/` is the folder inside it.
 
 | Task | Run from | Command |
 |---|---|---|
@@ -212,11 +249,13 @@ Press `Ctrl+C` in each terminal.
 
 ## Run the tests
 
-You can run these from the repository root, without starting either app.
+You don't need to start either app. Stop the API first if it's running, because a running API
+locks its build files.
 
 ### Back end: 146 tests
 
 ```bash
+cd <clone-folder>/hn-newest-stories
 dotnet test --solution backend/HackerNews.slnx
 ```
 
@@ -240,7 +279,7 @@ Expected end of output: `Test run summary: Passed!`, `total: 146`, `failed: 0`.
 ### Front end: 83 tests, lint and format
 
 ```bash
-cd frontend
+cd <clone-folder>/hn-newest-stories/frontend
 npm ci              # skip if already installed
 npm test            # Vitest, single run (use `npm run test:watch` while developing)
 npm run lint        # ESLint (angular-eslint, template accessibility rules, no `any`)
@@ -264,6 +303,15 @@ Back-end settings live in `backend/src/HackerNews.Api/appsettings.json`.
   later on a user's request.
 - **Environment variables override the file,** using `__` for nesting
   (e.g. `HackerNews__MaxStories=500`). That's how Azure App Service settings are applied.
+
+To try a setting locally, set the variable in the API's terminal before `dotnet run`. It lasts
+until that terminal is closed:
+
+| Shell | Command |
+|---|---|
+| PowerShell | `$env:HackerNews__MaxStories = "500"` |
+| Command Prompt | `set HackerNews__MaxStories=500` |
+| macOS / Linux / Git Bash | `export HackerNews__MaxStories=500` |
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -379,7 +427,9 @@ doesn't ask for one. Details are in [ADR-013](docs/ARCHITECTURE.md).
 
 | Symptom | Fix |
 |---|---|
-| `'dotnet'`, `'node'` or `'npm' is not recognized` (Windows) | Open a **new** terminal (or restart VS Code) after installing; installers only update the PATH for new terminals. If it still fails, add the .NET and Node.js install folders to your user PATH: press **Win + R**, type `sysdm.cpl`, then **Advanced → Environment Variables → Path → Edit**. Open a new terminal afterwards. |
+| `'dotnet'`, `'node'` or `'npm' is not recognized` (Windows) | Open a **new** terminal after installing. If it still fails, add the install folder to your PATH: see [Windows setup](#windows-command-not-recognised-or-running-scripts-is-disabled). |
+| `npm.ps1 cannot be loaded because running scripts is disabled` (Windows PowerShell) | Run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` once, or use Command Prompt or `npm.cmd`: see [Windows setup](#windows-command-not-recognised-or-running-scripts-is-disabled). |
+| `The provided file path does not exist: backend/src/HackerNews.Api`, or `npm ci` says it needs an existing `package-lock.json` | You're in the wrong folder. `cd` into the cloned `hn-newest-stories` folder (or its `frontend` folder for npm) first. |
 | `The framework 'Microsoft.AspNetCore.App', version '10.0.x' was not found` | Install the .NET 10 runtime (or SDK): see Prerequisites. |
 | `A compatible .NET SDK was not found` / `global.json` errors | Install a .NET 10 SDK (10.0.100 or newer). |
 | `Address already in use` on 5080 or 4200 | Stop whatever is using the port, or run `npm start -- --port 4300`. The API's port is in `backend/src/HackerNews.Api/Properties/launchSettings.json`; if you change it, update `frontend/proxy.conf.json` too. |
