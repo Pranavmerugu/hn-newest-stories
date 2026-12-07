@@ -232,22 +232,27 @@ Press `Ctrl+C` in each terminal.
 
 ### Quick reference
 
-"Repository root" is the cloned `hn-newest-stories` folder; `frontend/` is the folder inside it.
+Always `cd` into the cloned folder first. The commands use paths relative to it, so they fail
+anywhere else.
 
-| Task | Run from | Command |
+| Task | Run from (`cd` here first) | Command |
 |---|---|---|
-| Start the API | repository root | `dotnet run --project backend/src/HackerNews.Api --launch-profile http` |
-| Back-end tests | repository root | `dotnet test --solution backend/HackerNews.slnx` |
-| Install front-end packages | `frontend/` | `npm ci` |
-| Start the Angular app | `frontend/` | `npm start` → http://localhost:4200 |
-| Front-end tests | `frontend/` | `npm test` |
-| Lint / format check | `frontend/` | `npm run lint`, then `npm run format:check` |
-| Production build | `frontend/` | `npm run build` |
+| Start the API | `<clone-folder>/hn-newest-stories` | `dotnet run --project backend/src/HackerNews.Api --launch-profile http` |
+| Back-end tests | `<clone-folder>/hn-newest-stories` | `dotnet test --solution backend/HackerNews.slnx` |
+| Install front-end packages | `<clone-folder>/hn-newest-stories/frontend` | `npm ci` |
+| Start the Angular app | `<clone-folder>/hn-newest-stories/frontend` | `npm start` → http://localhost:4200 |
+| Front-end tests | `<clone-folder>/hn-newest-stories/frontend` | `npm test` |
+| Lint / format check | `<clone-folder>/hn-newest-stories/frontend` | `npm run lint`, then `npm run format:check` |
+| Production build | `<clone-folder>/hn-newest-stories/frontend` | `npm run build` |
 | Check tool versions | anywhere | `dotnet --list-sdks`, `node --version`, `npm --version` |
 
 ---
 
 ## Run the tests
+
+Run the tests from the **cloned folder**, as shown below: the back-end tests from
+`<clone-folder>/hn-newest-stories` and the front-end tests from its `frontend` folder. Run from
+anywhere else, they fail with confusing errors (see [Troubleshooting](#troubleshooting)).
 
 You don't need to start either app. Stop the API first if it's running, because a running API
 locks its build files.
@@ -429,7 +434,8 @@ doesn't ask for one. Details are in [ADR-013](docs/ARCHITECTURE.md).
 |---|---|
 | `'dotnet'`, `'node'` or `'npm' is not recognized` (Windows) | Open a **new** terminal after installing. If it still fails, add the install folder to your PATH: see [Windows setup](#windows-command-not-recognised-or-running-scripts-is-disabled). |
 | `npm.ps1 cannot be loaded because running scripts is disabled` (Windows PowerShell) | Run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` once, or use Command Prompt or `npm.cmd`: see [Windows setup](#windows-command-not-recognised-or-running-scripts-is-disabled). |
-| `The provided file path does not exist: backend/src/HackerNews.Api`, or `npm ci` says it needs an existing `package-lock.json` | You're in the wrong folder. `cd` into the cloned `hn-newest-stories` folder (or its `frontend` folder for npm) first. |
+| `dotnet test` fails with `MSB1001: Unknown switch` | You're not in the cloned folder, so .NET can't find the repo's `global.json` (which turns on the test runner that `--solution` needs). `cd <clone-folder>/hn-newest-stories` and run it again. |
+| `The provided file path does not exist: backend/src/HackerNews.Api`, `npm error code ENOENT … package.json`, or `npm ci` says it needs an existing `package-lock.json` | You're in the wrong folder. `cd` into the cloned `hn-newest-stories` folder (or its `frontend` folder for npm) first. |
 | `The framework 'Microsoft.AspNetCore.App', version '10.0.x' was not found` | Install the .NET 10 runtime (or SDK): see Prerequisites. |
 | `A compatible .NET SDK was not found` / `global.json` errors | Install a .NET 10 SDK (10.0.100 or newer). |
 | `Address already in use` on 5080 or 4200 | Stop whatever is using the port, or run `npm start -- --port 4300`. The API's port is in `backend/src/HackerNews.Api/Properties/launchSettings.json`; if you change it, update `frontend/proxy.conf.json` too. |
